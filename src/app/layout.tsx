@@ -24,7 +24,7 @@ export const metadata: Metadata = {
     { name: "Killer88967", url: "https://killerportfolio.vercel.app" },
     { name: "Cooper", url: "https://cooper55555.github.io/Cooper" },
   ],
-    // 🖼️ Open Graph (Discord, Facebook, etc.)
+  // 🖼️ Open Graph (Discord, Facebook, etc.)
   openGraph: {
     title: "FLEXO – Share Stunning Wallpapers",
     description:
