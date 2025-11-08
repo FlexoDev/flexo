@@ -1,0 +1,190 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  OWNER
+  ADMIN
+  CERTIFIED_ARTIST
+  ARTIST
+  SENIOR_DEVELOPER
+  DEVELOPER
+  PLUS
+  NORMAL
+}
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  username      String    @unique
+  password      String
+  name          String?
+  bio           String?
+  avatar        String?
+  role          UserRole  @default(NORMAL)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  
+  wallpapers    Wallpaper[]
+  comments      Comment[]
+  likes         Like[]
+  downloads     Download[]
+  following     Follow[]   @relation("Following")
+  followers     Follow[]   @relation("Followers")
+  commentLikes  CommentLike[]
+  reports       Report[]
+}
+
+model Wallpaper {
+  id            String    @id @default(cuid())
+  title         String
+  description   String?
+  imageUrl      String
+  cloudinaryId  String
+  width         Int
+  height        Int
+  category      String
+  tags          String    // JSON array stored as string
+  isPremium     Boolean   @default(false)
+  downloads     Int       @default(0)
+  views         Int       @default(0)
+  
+  // EXIF metadata fields
+  camera        String?   // Camera model
+  lens          String?   // Lens model
+  focalLength   String?   // e.g., "50mm"
+  aperture      String?   // e.g., "f/2.8"
+  shutterSpeed  String?   // e.g., "1/200"
+  iso           String?   // e.g., "400"
+  software      String?   // Editing software
+  dateTaken     DateTime? // Original photo date
+  
+  // Duplicate detection
+  imageHash     String?   // Perceptual hash for duplicate detection
+  
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  
+  userId        String
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  comments      Comment[]
+  likes         Like[]
+  downloadRecords Download[]
+  reports       Report[]
+}
+
+model Comment {
+  id            String    @id @default(cuid())
+  content       String
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  
+  userId        String
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  wallpaperId   String
+  wallpaper     Wallpaper @relation(fields: [wallpaperId], references: [id], onDelete: Cascade)
+  
+  parentId      String?
+  parent        Comment?  @relation("CommentReplies", fields: [parentId], references: [id], onDelete: Cascade)
+  replies       Comment[] @relation("CommentReplies")
+  
+  likes         CommentLike[]
+}
+
+model Like {
+  id            String    @id @default(cuid())
+  createdAt     DateTime  @default(now())
+  
+  userId        String
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  wallpaperId   String
+  wallpaper     Wallpaper @relation(fields: [wallpaperId], references: [id], onDelete: Cascade)
+  
+  @@unique([userId, wallpaperId])
+}
+
+model Download {
+  id            String    @id @default(cuid())
+  createdAt     DateTime  @default(now())
+  
+  userId        String
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  wallpaperId   String
+  wallpaper     Wallpaper @relation(fields: [wallpaperId], references: [id], onDelete: Cascade)
+}
+
+model Follow {
+  id            String    @id @default(cuid())
+  createdAt     DateTime  @default(now())
+  
+  followerId    String
+  follower      User      @relation("Following", fields: [followerId], references: [id], onDelete: Cascade)
+  
+  followingId   String
+  following     User      @relation("Followers", fields: [followingId], references: [id], onDelete: Cascade)
+  
+  @@unique([followerId, followingId])
+}
+
+model CommentLike {
+  id            String    @id @default(cuid())
+  createdAt     DateTime  @default(now())
+  
+  userId        String
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  commentId     String
+  comment       Comment   @relation(fields: [commentId], references: [id], onDelete: Cascade)
+  
+  @@unique([userId, commentId])
+}
+
+enum ReportReason {
+  INAPPROPRIATE
+  SPAM
+  COPYRIGHT
+  LOW_QUALITY
+  OFFENSIVE
+  OTHER
+}
+
+enum ReportStatus {
+  PENDING
+  REVIEWING
+  RESOLVED
+  DISMISSED
+}
+
+model Report {
+  id            String        @id @default(cuid())
+  reason        ReportReason
+  description   String?
+  status        ReportStatus  @default(PENDING)
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  resolvedAt    DateTime?
+  
+  // Reporter
+  userId        String
+  user          User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  // Reported wallpaper
+  wallpaperId   String
+  wallpaper     Wallpaper     @relation(fields: [wallpaperId], references: [id], onDelete: Cascade)
+  
+  // Admin notes
+  adminNotes    String?
+  resolvedBy    String?       // Admin user ID who resolved it
+}
