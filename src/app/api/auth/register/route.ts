@@ -2,30 +2,19 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import bcrypt from "bcryptjs";
 import { z } from "zod";
-import { verifyTurnstileToken } from "@/lib/turnstile";
 
 const registerSchema = z.object({
   email: z.string().email(),
   username: z.string().min(3).max(20),
   password: z.string().min(6),
   name: z.string().optional(),
-  turnstileToken: z.string(),
 });
 
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
     console.log("Registration request body:", body);
-    const { email, username, password, name, turnstileToken } = registerSchema.parse(body);
-
-    // Verify Turnstile token
-    const isValidToken = await verifyTurnstileToken(turnstileToken);
-    if (!isValidToken) {
-      return NextResponse.json(
-        { error: "Failed security verification. Please try again." },
-        { status: 400 },
-      );
-    }
+    const { email, username, password, name } = registerSchema.parse(body);
 
     // Check if user already exists
     const existingUser = await prisma.user.findFirst({

@@ -2,7 +2,6 @@ import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import cloudinary from "@/lib/cloudinary";
-import { verifyTurnstileToken } from "@/lib/turnstile";
 import { rateLimit, getClientIp } from "@/lib/rate-limit";
 import sharp from "sharp";
 import ExifReader from "exifreader";
@@ -286,18 +285,6 @@ export async function POST(request: NextRequest) {
     const description = formData.get("description") as string;
     const category = formData.get("category") as string;
     const tagsString = formData.get("tags") as string;
-    const turnstileToken = formData.get("turnstileToken") as string;
-
-    // Verify Turnstile token
-    if (turnstileToken) {
-      const isValidToken = await verifyTurnstileToken(turnstileToken);
-      if (!isValidToken) {
-        return NextResponse.json(
-          { error: "Failed security verification. Please try again." },
-          { status: 400 },
-        );
-      }
-    }
 
     if (!file || !title || !category) {
       return NextResponse.json(

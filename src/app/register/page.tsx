@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Turnstile } from "@marsidev/react-turnstile";
 import { Spinner } from "@/components/ui/spinner";
 
 export default function RegisterPage() {
@@ -16,21 +15,10 @@ export default function RegisterPage() {
   });
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-  const [turnstileToken, setTurnstileToken] = useState("");
-
-  // Check if Turnstile is enabled
-  const turnstileEnabled =
-    process.env.NEXT_PUBLIC_TURNSTILE_ENABLED !== "false";
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
-
-    if (turnstileEnabled && !turnstileToken) {
-      setError("Please complete the verification");
-      return;
-    }
-
     setLoading(true);
 
     try {
@@ -39,10 +27,7 @@ export default function RegisterPage() {
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({
-          ...formData,
-          turnstileToken,
-        }),
+        body: JSON.stringify(formData),
       });
 
       const data = await res.json();
@@ -153,25 +138,10 @@ export default function RegisterPage() {
             </div>
           </div>
 
-          {/* Turnstile Widget */}
-          {turnstileEnabled && (
-            <div className="flex justify-center">
-              <Turnstile
-                siteKey={
-                  process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ||
-                  "1x00000000000000000000AA"
-                }
-                onSuccess={(token) => setTurnstileToken(token)}
-                onError={() => setTurnstileToken("")}
-                onExpire={() => setTurnstileToken("")}
-              />
-            </div>
-          )}
-
           <div>
             <button
               type="submit"
-              disabled={loading || (turnstileEnabled && !turnstileToken)}
+              disabled={loading}
               className="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 disabled:opacity-50"
             >
               {loading ? (
