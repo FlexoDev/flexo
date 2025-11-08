@@ -35,6 +35,11 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
             return null;
           }
 
+          // Check if email is verified
+          if (!user.emailVerified) {
+            throw new Error("Please verify your email before logging in");
+          }
+
           const isPasswordValid = await bcrypt.compare(password, user.password);
 
           if (!isPasswordValid) {
@@ -49,7 +54,10 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
             role: user.role,
             image: user.avatar,
           };
-        } catch {
+        } catch (error) {
+          if (error instanceof Error && error.message.includes("verify")) {
+            throw error;
+          }
           return null;
         }
       },

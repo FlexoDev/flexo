@@ -3,6 +3,11 @@ import { prisma } from "@/lib/prisma";
 import bcrypt from "bcryptjs";
 import { z } from "zod";
 import { verifyTurnstileToken } from "@/lib/turnstile";
+import {
+  generateVerificationToken,
+  getVerificationExpiry,
+  sendVerificationEmail,
+} from "@/lib/email";
 
 const registerSchema = z.object({
   email: z.string().email(),
@@ -45,7 +50,11 @@ export async function POST(request: NextRequest) {
     // Hash password
     const hashedPassword = await bcrypt.hash(password, 10);
 
-    // Create user (avatar will be null, UI will show initial with random color)
+    // Generate verification token
+    const verificationToken = generateVerificationToken();
+    const verificationExpiry = getVerificationExpiry();
+
+    // Create user with verification fields
     const user = await prisma.user.create({
       data: {
         email,
@@ -53,12 +62,19 @@ export async function POST(request: NextRequest) {
         password: hashedPassword,
         name,
         role: "NORMAL",
+        emailVerified: false,
+        verificationToken,
+        verificationExpiry,
       },
     });
 
+    // Send verification email
+    await sendVerificationEmail(email, verificationToken, username);
+
     return NextResponse.json(
       {
-        message: "User created successfully",
+        message:
+          "Registration successful! Please check your email to verify your account.",
         user: {
           id: user.id,
           email: user.email,
