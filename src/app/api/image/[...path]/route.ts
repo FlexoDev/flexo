@@ -2,11 +2,14 @@ import { NextRequest, NextResponse } from "next/server"
 
 export async function GET(
   request: NextRequest,
-  { params }: { params: { path: string[] } }
+  { params }: { params: Promise<{ path: string[] }> }
 ) {
   try {
+    // Await params in Next.js 16
+    const { path } = await params
+    
     // Reconstruct the Cloudinary URL from the path segments
-    const cloudinaryUrl = `https://res.cloudinary.com/${process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME}/${params.path.join("/")}`
+    const cloudinaryUrl = `https://res.cloudinary.com/${process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME}/${path.join("/")}`
     
     // Fetch the image from Cloudinary
     const response = await fetch(cloudinaryUrl, {

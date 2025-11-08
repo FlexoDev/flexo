@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import WallpaperCard from "@/components/WallpaperCard";
 import WallpaperSkeleton from "@/components/WallpaperSkeleton";
@@ -48,7 +48,7 @@ interface Tag {
   count: number;
 }
 
-export default function SearchPage() {
+function SearchPageContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const [query, setQuery] = useState(searchParams.get("q") || "");
@@ -547,5 +547,13 @@ export default function SearchPage() {
         )}
       </div>
     </div>
+  );
+}
+
+export default function SearchPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-background p-8"><Spinner /></div>}>
+      <SearchPageContent />
+    </Suspense>
   );
 }

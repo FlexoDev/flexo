@@ -187,13 +187,14 @@ export async function GET(request: NextRequest) {
     ]);
 
     // If user is logged in, check which wallpapers they've liked
-    let wallpapersWithLikeStatus = wallpapers;
+    type WallpaperWithLike = typeof wallpapers[number] & { isLiked?: boolean };
+    let wallpapersWithLikeStatus: WallpaperWithLike[] = wallpapers;
     if (session?.user) {
       const likedWallpapers = await prisma.like.findMany({
         where: {
           userId: session.user.id,
           wallpaperId: {
-            in: wallpapers.map((w: { id: any; }) => w.id),
+            in: wallpapers.map((w) => w.id),
           },
         },
         select: {
@@ -201,22 +202,22 @@ export async function GET(request: NextRequest) {
         },
       });
 
-      const likedIds = new Set(likedWallpapers.map((l: { wallpaperId: any; }) => l.wallpaperId));
-      wallpapersWithLikeStatus = wallpapers.map((w: { id: unknown; }) => ({
+      const likedIds = new Set(likedWallpapers.map((l) => l.wallpaperId));
+      wallpapersWithLikeStatus = wallpapers.map((w) => ({
         ...w,
         isLiked: likedIds.has(w.id),
       }));
     }
 
     // Add status from reports (show the most critical status)
-    const wallpapersWithStatus = wallpapersWithLikeStatus.map((w: { [x: string]: any; reports: any; }) => {
+    const wallpapersWithStatus = wallpapersWithLikeStatus.map((w) => {
       const { reports, ...wallpaperData } = w;
       let status = null;
       
       if (reports && reports.length > 0) {
         // Prioritize REVIEWING over PENDING
-        const hasReviewing = reports.some((r: { status: string; }) => r.status === "REVIEWING");
-        const hasPending = reports.some((r: { status: string; }) => r.status === "PENDING");
+        const hasReviewing = reports.some((r) => r.status === "REVIEWING");
+        const hasPending = reports.some((r) => r.status === "PENDING");
         
         if (hasReviewing) {
           status = "REVIEWING";
