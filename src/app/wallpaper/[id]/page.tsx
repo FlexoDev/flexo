@@ -147,12 +147,12 @@ export default function WallpaperDetailPage() {
           if (tags.length > 0) {
             const firstTag = tags[0].trim();
             const relatedRes = await fetch(
-              `/api/wallpapers?tag=${encodeURIComponent(firstTag)}&limit=4`
+              `/api/wallpapers?tag=${encodeURIComponent(firstTag)}&limit=4`,
             );
             const relatedData = await relatedRes.json();
             // Filter out the current wallpaper
             setRelatedWallpapers(
-              relatedData.wallpapers.filter((w: Wallpaper) => w.id !== data.id)
+              relatedData.wallpapers.filter((w: Wallpaper) => w.id !== data.id),
             );
           }
         }
@@ -440,7 +440,7 @@ export default function WallpaperDetailPage() {
                               <Link
                                 key={index}
                                 href={`/search?tag=${encodeURIComponent(
-                                  tag.trim()
+                                  tag.trim(),
                                 )}`}
                                 className="px-3 py-1 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 rounded-full text-sm font-medium hover:bg-green-200 dark:hover:bg-green-900/50 transition-colors"
                               >
@@ -585,7 +585,7 @@ export default function WallpaperDetailPage() {
                     <button
                       onClick={() => {
                         const url = `https://twitter.com/intent/tweet?text=${encodeURIComponent(
-                          wallpaper.title
+                          wallpaper.title,
                         )}&url=${encodeURIComponent(window.location.href)}`;
                         window.open(url, "_blank", "width=600,height=400");
                       }}
@@ -603,7 +603,7 @@ export default function WallpaperDetailPage() {
                     <button
                       onClick={() => {
                         const url = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(
-                          window.location.href
+                          window.location.href,
                         )}`;
                         window.open(url, "_blank", "width=600,height=400");
                       }}
@@ -621,7 +621,7 @@ export default function WallpaperDetailPage() {
                     <button
                       onClick={() => {
                         const url = `https://reddit.com/submit?url=${encodeURIComponent(
-                          window.location.href
+                          window.location.href,
                         )}&title=${encodeURIComponent(wallpaper.title)}`;
                         window.open(url, "_blank", "width=600,height=400");
                       }}
@@ -639,9 +639,9 @@ export default function WallpaperDetailPage() {
                     <button
                       onClick={() => {
                         const url = `https://pinterest.com/pin/create/button/?url=${encodeURIComponent(
-                          window.location.href
+                          window.location.href,
                         )}&media=${encodeURIComponent(
-                          wallpaper.imageUrl
+                          wallpaper.imageUrl,
                         )}&description=${encodeURIComponent(wallpaper.title)}`;
                         window.open(url, "_blank", "width=600,height=400");
                       }}
@@ -659,7 +659,7 @@ export default function WallpaperDetailPage() {
                     <button
                       onClick={() => {
                         const url = `https://wa.me/?text=${encodeURIComponent(
-                          wallpaper.title + " - " + window.location.href
+                          wallpaper.title + " - " + window.location.href,
                         )}`;
                         window.open(url, "_blank");
                       }}
@@ -877,7 +877,7 @@ export default function WallpaperDetailPage() {
                                         <span className="text-xs text-gray-500 dark:text-gray-400">
                                           {format(
                                             new Date(reply.createdAt),
-                                            "MMM d, yyyy"
+                                            "MMM d, yyyy",
                                           )}
                                         </span>
                                       </div>

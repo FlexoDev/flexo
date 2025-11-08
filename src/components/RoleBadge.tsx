@@ -1,36 +1,36 @@
 interface RoleBadgeProps {
-  role: string
-  className?: string
+  role: string;
+  className?: string;
 }
 
 export default function RoleBadge({ role, className = "" }: RoleBadgeProps) {
   if (role === "NORMAL") {
-    return null
+    return null;
   }
 
   const getRoleDisplay = (role: string) => {
     switch (role) {
       case "OWNER":
-        return { text: "Owner", color: "bg-purple-600 text-white" }
+        return { text: "Owner", color: "bg-purple-600 text-white" };
       case "ADMIN":
-        return { text: "Admin", color: "bg-red-600 text-white" }
+        return { text: "Admin", color: "bg-red-600 text-white" };
       case "SENIOR_DEVELOPER":
-        return { text: "Senior Developer", color: "bg-indigo-600 text-white" }
+        return { text: "Senior Developer", color: "bg-indigo-600 text-white" };
       case "DEVELOPER":
-        return { text: "Developer", color: "bg-cyan-500 text-white" }
+        return { text: "Developer", color: "bg-cyan-500 text-white" };
       case "CERTIFIED_ARTIST":
-        return { text: "Certified Artist", color: "bg-blue-600 text-white" }
+        return { text: "Certified Artist", color: "bg-blue-600 text-white" };
       case "ARTIST":
-        return { text: "Artist", color: "bg-green-600 text-white" }
+        return { text: "Artist", color: "bg-green-600 text-white" };
       case "PLUS":
-        return { text: "Plus", color: "bg-yellow-600 text-white" }
+        return { text: "Plus", color: "bg-yellow-600 text-white" };
       default:
-        return null
+        return null;
     }
-  }
+  };
 
-  const roleInfo = getRoleDisplay(role)
-  if (!roleInfo) return null
+  const roleInfo = getRoleDisplay(role);
+  if (!roleInfo) return null;
 
   return (
     <span
@@ -38,5 +38,5 @@ export default function RoleBadge({ role, className = "" }: RoleBadgeProps) {
     >
       {roleInfo.text}
     </span>
-  )
+  );
 }

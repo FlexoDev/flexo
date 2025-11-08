@@ -17,12 +17,16 @@ export async function GET(request: NextRequest) {
       {
         status: 429,
         headers: {
-          "Retry-After": Math.ceil((rateLimitResult.resetTime - Date.now()) / 1000).toString(),
+          "Retry-After": Math.ceil(
+            (rateLimitResult.resetTime - Date.now()) / 1000,
+          ).toString(),
           "X-RateLimit-Limit": "100",
           "X-RateLimit-Remaining": "0",
-          "X-RateLimit-Reset": new Date(rateLimitResult.resetTime).toISOString(),
+          "X-RateLimit-Reset": new Date(
+            rateLimitResult.resetTime,
+          ).toISOString(),
         },
-      }
+      },
     );
   }
 
@@ -39,6 +43,9 @@ export async function GET(request: NextRequest) {
     });
   } catch (error) {
     console.error("Error fetching public stats:", error);
-    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
+    return NextResponse.json(
+      { error: "Internal server error" },
+      { status: 500 },
+    );
   }
 }

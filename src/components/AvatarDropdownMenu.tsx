@@ -98,14 +98,20 @@ export default function AvatarDropdownMenu() {
       <DropdownMenuTrigger asChild>
         <Avatar className="cursor-pointer hover:ring-2 hover:ring-green-500 dark:hover:ring-green-400 transition-all">
           {userInfo.avatar ? (
-            <AvatarImage src={userInfo.avatar} alt={userInfo.name || userInfo.username} />
+            <AvatarImage
+              src={userInfo.avatar}
+              alt={userInfo.name || userInfo.username}
+            />
           ) : null}
           <AvatarFallback className="bg-green-600 dark:bg-green-700 text-white">
             {getInitials(userInfo.name, userInfo.username)}
           </AvatarFallback>
         </Avatar>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-56 bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700">
+      <DropdownMenuContent
+        align="end"
+        className="w-56 bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700"
+      >
         <DropdownMenuLabel className="font-normal">
           <div className="flex flex-col space-y-1">
             <p className="text-sm font-medium leading-none text-gray-900 dark:text-gray-100">
@@ -117,15 +123,21 @@ export default function AvatarDropdownMenu() {
           </div>
         </DropdownMenuLabel>
         <DropdownMenuSeparator className="bg-gray-200 dark:bg-gray-700" />
-        
-        <DropdownMenuItem asChild className="cursor-pointer text-gray-900 dark:text-gray-100 focus:bg-gray-100 dark:focus:bg-gray-700">
+
+        <DropdownMenuItem
+          asChild
+          className="cursor-pointer text-gray-900 dark:text-gray-100 focus:bg-gray-100 dark:focus:bg-gray-700"
+        >
           <Link href={`/profile/${userInfo.username}`}>
             <UserIcon className="w-4 h-4 mr-2" />
             Profile
           </Link>
         </DropdownMenuItem>
 
-        <DropdownMenuItem asChild className="cursor-pointer text-gray-900 dark:text-gray-100 focus:bg-gray-100 dark:focus:bg-gray-700">
+        <DropdownMenuItem
+          asChild
+          className="cursor-pointer text-gray-900 dark:text-gray-100 focus:bg-gray-100 dark:focus:bg-gray-700"
+        >
           <Link href="/upload">
             <UploadIcon className="w-4 h-4 mr-2" />
             Upload Wallpaper
@@ -146,22 +158,22 @@ export default function AvatarDropdownMenu() {
             <span>Theme</span>
           </DropdownMenuSubTrigger>
           <DropdownMenuSubContent className="bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700">
-            <DropdownMenuItem 
-              onClick={() => setTheme("light")} 
+            <DropdownMenuItem
+              onClick={() => setTheme("light")}
               className="cursor-pointer text-gray-900 dark:text-gray-100 focus:bg-gray-100 dark:focus:bg-gray-700"
             >
               <SunIcon className="w-4 h-4 mr-2" />
               Light
             </DropdownMenuItem>
-            <DropdownMenuItem 
-              onClick={() => setTheme("dark")} 
+            <DropdownMenuItem
+              onClick={() => setTheme("dark")}
               className="cursor-pointer text-gray-900 dark:text-gray-100 focus:bg-gray-100 dark:focus:bg-gray-700"
             >
               <MoonIcon className="w-4 h-4 mr-2" />
               Dark
             </DropdownMenuItem>
-            <DropdownMenuItem 
-              onClick={() => setTheme("system")} 
+            <DropdownMenuItem
+              onClick={() => setTheme("system")}
               className="cursor-pointer text-gray-900 dark:text-gray-100 focus:bg-gray-100 dark:focus:bg-gray-700"
             >
               <MonitorIcon className="w-4 h-4 mr-2" />
@@ -173,10 +185,15 @@ export default function AvatarDropdownMenu() {
         {isAdmin && (
           <>
             <DropdownMenuSeparator className="bg-gray-200 dark:bg-gray-700" />
-            <DropdownMenuItem asChild className="cursor-pointer focus:bg-gray-100 dark:focus:bg-gray-700">
+            <DropdownMenuItem
+              asChild
+              className="cursor-pointer focus:bg-gray-100 dark:focus:bg-gray-700"
+            >
               <Link href="/admin">
                 <ShieldCheckIcon className="w-4 h-4 mr-2 text-red-500 dark:text-red-400" />
-                <span className="text-red-600 dark:text-red-400">Admin Panel</span>
+                <span className="text-red-600 dark:text-red-400">
+                  Admin Panel
+                </span>
               </Link>
             </DropdownMenuItem>
           </>

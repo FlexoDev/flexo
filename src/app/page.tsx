@@ -63,7 +63,7 @@ export default function Home() {
         setStats({
           totalWallpapers: data.totalWallpapers,
           totalUsers: data.totalUsers,
-        })
+        }),
       )
       .catch((err) => console.error("Error fetching stats:", err));
   }, []);

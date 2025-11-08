@@ -72,7 +72,9 @@ export default function ToastContainer({ toasts }: ToastContainerProps) {
               ) : (
                 Icon && <Icon className={`h-4 w-4 ${colors.iconColor}`} />
               )}
-              <AlertTitle className="dark:text-gray-100">{toast.title}</AlertTitle>
+              <AlertTitle className="dark:text-gray-100">
+                {toast.title}
+              </AlertTitle>
               {toast.description && (
                 <AlertDescription className="dark:text-gray-300">
                   {toast.description}

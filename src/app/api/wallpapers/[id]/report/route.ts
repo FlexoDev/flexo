@@ -4,7 +4,7 @@ import { prisma } from "@/lib/prisma";
 
 export async function POST(
   request: NextRequest,
-  context: { params: Promise<{ id: string }> }
+  context: { params: Promise<{ id: string }> },
 ) {
   try {
     const session = await auth();
@@ -29,7 +29,7 @@ export async function POST(
     if (!reason || !validReasons.includes(reason)) {
       return NextResponse.json(
         { error: "Invalid report reason" },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -41,7 +41,7 @@ export async function POST(
     if (!wallpaper) {
       return NextResponse.json(
         { error: "Wallpaper not found" },
-        { status: 404 }
+        { status: 404 },
       );
     }
 
@@ -59,7 +59,7 @@ export async function POST(
     if (existingReport) {
       return NextResponse.json(
         { error: "You have already reported this wallpaper" },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -76,13 +76,13 @@ export async function POST(
 
     return NextResponse.json(
       { message: "Report submitted successfully", report },
-      { status: 201 }
+      { status: 201 },
     );
   } catch (error) {
     console.error("Error creating report:", error);
     return NextResponse.json(
       { error: "Failed to submit report" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

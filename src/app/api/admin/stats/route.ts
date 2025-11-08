@@ -21,12 +21,13 @@ export async function GET() {
     }
 
     // Get statistics
-    const [totalUsers, totalWallpapers, totalDownloads, totalLikes] = await Promise.all([
-      prisma.user.count(),
-      prisma.wallpaper.count(),
-      prisma.download.count(),
-      prisma.like.count(),
-    ]);
+    const [totalUsers, totalWallpapers, totalDownloads, totalLikes] =
+      await Promise.all([
+        prisma.user.count(),
+        prisma.wallpaper.count(),
+        prisma.download.count(),
+        prisma.like.count(),
+      ]);
 
     return NextResponse.json({
       totalUsers,
@@ -36,6 +37,9 @@ export async function GET() {
     });
   } catch (error) {
     console.error("Error fetching stats:", error);
-    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
+    return NextResponse.json(
+      { error: "Internal server error" },
+      { status: 500 },
+    );
   }
 }

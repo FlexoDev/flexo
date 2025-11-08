@@ -96,11 +96,15 @@ export async function GET(
     // Add status from reports
     const { reports, ...wallpaperData } = wallpaper;
     let status = null;
-    
+
     if (reports && reports.length > 0) {
-      const hasReviewing = reports.some((r: { status: string; }) => r.status === "REVIEWING");
-      const hasPending = reports.some((r: { status: string; }) => r.status === "PENDING");
-      
+      const hasReviewing = reports.some(
+        (r: { status: string }) => r.status === "REVIEWING",
+      );
+      const hasPending = reports.some(
+        (r: { status: string }) => r.status === "PENDING",
+      );
+
       if (hasReviewing) {
         status = "REVIEWING";
       } else if (hasPending) {
@@ -160,7 +164,11 @@ export async function DELETE(
 
     // Allow deletion if user is the owner OR if user is admin/owner role
     const isOwner = wallpaper.userId === session.user.id;
-    const isAdmin = currentUser && ["OWNER", "ADMIN", "SENIOR_DEVELOPER", "DEVELOPER"].includes(currentUser.role);
+    const isAdmin =
+      currentUser &&
+      ["OWNER", "ADMIN", "SENIOR_DEVELOPER", "DEVELOPER"].includes(
+        currentUser.role,
+      );
 
     if (!isOwner && !isAdmin) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });

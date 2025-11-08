@@ -4,7 +4,12 @@ import { useState, useEffect, useRef, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import WallpaperCard from "@/components/WallpaperCard";
 import WallpaperSkeleton from "@/components/WallpaperSkeleton";
-import { MagnifyingGlassIcon, HashtagIcon, FunnelIcon, XMarkIcon } from "@heroicons/react/24/outline";
+import {
+  MagnifyingGlassIcon,
+  HashtagIcon,
+  FunnelIcon,
+  XMarkIcon,
+} from "@heroicons/react/24/outline";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -128,7 +133,7 @@ function SearchPageContent() {
       const res = await fetch(url);
       const data = await res.json();
       let results = data.wallpapers || [];
-      
+
       // Apply sorting
       results = sortWallpapers(results, sortBy);
       setWallpapers(results);
@@ -151,7 +156,7 @@ function SearchPageContent() {
       const res = await fetch(url);
       const data = await res.json();
       let results = data.wallpapers || [];
-      
+
       // Apply sorting
       results = sortWallpapers(results, sortBy);
       setWallpapers(results);
@@ -168,7 +173,9 @@ function SearchPageContent() {
       case "popular":
         return [...results].sort((a, b) => b._count.likes - a._count.likes);
       case "downloads":
-        return [...results].sort((a, b) => b._count.downloadRecords - a._count.downloadRecords);
+        return [...results].sort(
+          (a, b) => b._count.downloadRecords - a._count.downloadRecords,
+        );
       case "recent":
       default:
         return results;
@@ -225,7 +232,7 @@ function SearchPageContent() {
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     // If search is empty, redirect to /search with no params
     if (!query.trim()) {
       router.push("/search");
@@ -233,7 +240,7 @@ function SearchPageContent() {
       setWallpapers([]);
       return;
     }
-    
+
     // Check if searching by tag
     if (query.trim().startsWith("#")) {
       const tag = query.trim().substring(1);
@@ -404,7 +411,7 @@ function SearchPageContent() {
                   </button>
                 )}
               </div>
-              
+
               <div className="flex flex-wrap gap-3 w-full sm:w-auto">
                 <Select value={category} onValueChange={setCategory}>
                   <SelectTrigger className="w-full sm:w-[180px]">
@@ -412,7 +419,10 @@ function SearchPageContent() {
                   </SelectTrigger>
                   <SelectContent>
                     {categories.map((cat) => (
-                      <SelectItem key={cat.toLowerCase()} value={cat.toLowerCase()}>
+                      <SelectItem
+                        key={cat.toLowerCase()}
+                        value={cat.toLowerCase()}
+                      >
                         {cat}
                       </SelectItem>
                     ))}
@@ -527,7 +537,11 @@ function SearchPageContent() {
                   {popularTags.map((tag) => (
                     <button
                       key={tag.tag}
-                      onClick={() => router.push(`/search?tag=${encodeURIComponent(tag.tag)}`)}
+                      onClick={() =>
+                        router.push(
+                          `/search?tag=${encodeURIComponent(tag.tag)}`,
+                        )
+                      }
                       className="group inline-flex items-center gap-2 px-4 py-2 bg-green-50 dark:bg-green-900/20 hover:bg-green-100 dark:hover:bg-green-900/30 text-green-700 dark:text-green-300 rounded-full transition-colors border border-green-200 dark:border-green-800"
                     >
                       <HashtagIcon className="w-4 h-4" />
@@ -552,7 +566,13 @@ function SearchPageContent() {
 
 export default function SearchPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-background p-8"><Spinner /></div>}>
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-background p-8">
+          <Spinner />
+        </div>
+      }
+    >
       <SearchPageContent />
     </Suspense>
   );

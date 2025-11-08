@@ -5,6 +5,7 @@ import Navbar from "@/components/Navbar";
 import AuthProvider from "@/components/AuthProvider";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { ToastProvider } from "@/components/ToastProvider";
+import { Analytics } from "@vercel/analytics/next";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -24,44 +25,44 @@ export const metadata: Metadata = {
     { name: "Killer88967", url: "https://killerportfolio.vercel.app" },
     { name: "Cooper", url: "https://cooper55555.github.io/Cooper" },
   ],
-  // // 🖼️ Open Graph (Discord, Facebook, etc.)
-  // openGraph: {
-  //   title: "FLEXO – Share Stunning Wallpapers",
-  //   description:
-  //     "Upload, download, and explore high-quality wallpapers from the FLEXO community.",
-  //   url: "https://flexo.vercel.app",
-  //   siteName: "FLEXO",
-  //   images: [
-  //     {
-  //       url: "/favicon.ico?favicon.0b3bf435.ico",
-  //       width: 1200,
-  //       height: 630,
-  //       alt: "FLEXO wallpaper showcase",
-  //     },
-  //   ],
-  //   locale: "en_US",
-  //   type: "website",
-  // },
-  // // 🐦 Twitter card (for Twitter/X embeds)
-  // twitter: {
-  //   card: "summary_large_image",
-  //   title: "FLEXO – Share Stunning Wallpapers",
-  //   description:
-  //     "Upload, download, and explore high-quality wallpapers from the FLEXO community.",
-  //   creator: "@Killer88967", // optional, your Twitter handle
-  //   images: ["/favicon.ico?favicon.0b3bf435.ico"],
-  // },
-  // // 🧠 Optional additional metadata
-  // keywords: [
-  //   "wallpapers",
-  //   "FLEXO",
-  //   "community",
-  //   "downloads",
-  //   "uploads",
-  //   "aesthetic",
-  // ],
-  // category: "Community",
-  // metadataBase: new URL("https://flexo.vercel.app"),
+  // 🖼️ Open Graph (Discord, Facebook, etc.)
+  openGraph: {
+    title: "FLEXO – Share Stunning Wallpapers",
+    description:
+      "Upload, download, and explore high-quality wallpapers from the FLEXO community.",
+    url: "https://flexo.vercel.app",
+    siteName: "FLEXO",
+    images: [
+      {
+        url: "/favicon.ico?favicon.0b3bf435.ico",
+        width: 1200,
+        height: 630,
+        alt: "FLEXO wallpaper showcase",
+      },
+    ],
+    locale: "en_US",
+    type: "website",
+  },
+  // 🐦 Twitter card (for Twitter/X embeds)
+  twitter: {
+    card: "summary_large_image",
+    title: "FLEXO – Share Stunning Wallpapers",
+    description:
+      "Upload, download, and explore high-quality wallpapers from the FLEXO community.",
+    creator: "@Killer88967", // optional, your Twitter handle
+    images: ["/favicon.ico?favicon.0b3bf435.ico"],
+  },
+  // 🧠 Optional additional metadata
+  keywords: [
+    "wallpapers",
+    "FLEXO",
+    "community",
+    "downloads",
+    "uploads",
+    "aesthetic",
+  ],
+  category: "Community",
+  metadataBase: new URL("https://flexo.vercel.app"),
 };
 
 export default function RootLayout({
@@ -79,6 +80,7 @@ export default function RootLayout({
             <ToastProvider>
               <Navbar />
               {children}
+              <Analytics />
             </ToastProvider>
           </AuthProvider>
         </ThemeProvider>

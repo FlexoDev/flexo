@@ -4,7 +4,11 @@ import Link from "next/link";
 import Image from "next/image";
 import { useSession, signOut } from "next-auth/react";
 import { useState, useEffect, useRef } from "react";
-import { ComputerDesktopIcon, SunIcon, MoonIcon } from "@heroicons/react/24/outline";
+import {
+  ComputerDesktopIcon,
+  SunIcon,
+  MoonIcon,
+} from "@heroicons/react/24/outline";
 import { useTheme } from "./ThemeProvider";
 import {
   DropdownMenu,

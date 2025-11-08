@@ -50,6 +50,9 @@ export async function GET() {
     return NextResponse.json({ wallpapers });
   } catch (error) {
     console.error("Error fetching wallpapers:", error);
-    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
+    return NextResponse.json(
+      { error: "Internal server error" },
+      { status: 500 },
+    );
   }
 }

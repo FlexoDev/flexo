@@ -23,12 +23,16 @@ export async function GET(
       {
         status: 429,
         headers: {
-          "Retry-After": Math.ceil((rateLimitResult.resetTime - Date.now()) / 1000).toString(),
+          "Retry-After": Math.ceil(
+            (rateLimitResult.resetTime - Date.now()) / 1000,
+          ).toString(),
           "X-RateLimit-Limit": "60",
           "X-RateLimit-Remaining": "0",
-          "X-RateLimit-Reset": new Date(rateLimitResult.resetTime).toISOString(),
+          "X-RateLimit-Reset": new Date(
+            rateLimitResult.resetTime,
+          ).toISOString(),
         },
-      }
+      },
     );
   }
 
@@ -94,26 +98,32 @@ export async function GET(
     });
 
     // Add status from reports
-    const wallpapersWithStatus = wallpapers.map((w: { [x: string]: any; reports: any; }) => {
-      const { reports, ...wallpaperData } = w;
-      let status = null;
-      
-      if (reports && reports.length > 0) {
-        const hasReviewing = reports.some((r: { status: string; }) => r.status === "REVIEWING");
-        const hasPending = reports.some((r: { status: string; }) => r.status === "PENDING");
-        
-        if (hasReviewing) {
-          status = "REVIEWING";
-        } else if (hasPending) {
-          status = "PENDING";
+    const wallpapersWithStatus = wallpapers.map(
+      (w: { [x: string]: any; reports: any }) => {
+        const { reports, ...wallpaperData } = w;
+        let status = null;
+
+        if (reports && reports.length > 0) {
+          const hasReviewing = reports.some(
+            (r: { status: string }) => r.status === "REVIEWING",
+          );
+          const hasPending = reports.some(
+            (r: { status: string }) => r.status === "PENDING",
+          );
+
+          if (hasReviewing) {
+            status = "REVIEWING";
+          } else if (hasPending) {
+            status = "PENDING";
+          }
         }
-      }
-      
-      return {
-        ...wallpaperData,
-        status,
-      };
-    });
+
+        return {
+          ...wallpaperData,
+          status,
+        };
+      },
+    );
 
     return NextResponse.json({ user, wallpapers: wallpapersWithStatus });
   } catch (error) {

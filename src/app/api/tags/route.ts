@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import {prisma} from "@/lib/prisma";
+import { prisma } from "@/lib/prisma";
 import { rateLimit, getClientIp } from "@/lib/rate-limit";
 
 export async function GET(request: NextRequest) {
@@ -13,15 +13,15 @@ export async function GET(request: NextRequest) {
   if (!rateLimitResult.success) {
     return NextResponse.json(
       { error: "Too many requests" },
-      { 
+      {
         status: 429,
         headers: {
           "Retry-After": rateLimitResult.resetTime.toString(),
           "X-RateLimit-Limit": "100",
           "X-RateLimit-Remaining": rateLimitResult.remaining.toString(),
           "X-RateLimit-Reset": rateLimitResult.resetTime.toString(),
-        }
-      }
+        },
+      },
     );
   }
 
@@ -38,7 +38,7 @@ export async function GET(request: NextRequest) {
 
     // Collect all unique tags
     const tagsSet = new Set<string>();
-    wallpapers.forEach((wallpaper: { tags: any; }) => {
+    wallpapers.forEach((wallpaper: { tags: any }) => {
       try {
         const tags = JSON.parse(wallpaper.tags || "[]");
         tags.forEach((tag: string) => {
@@ -53,14 +53,14 @@ export async function GET(request: NextRequest) {
 
     // Convert to array and filter by query
     let tagsArray = Array.from(tagsSet);
-    
+
     if (query) {
-      tagsArray = tagsArray.filter(tag => tag.includes(query));
+      tagsArray = tagsArray.filter((tag) => tag.includes(query));
     }
 
     // Sort by popularity (count occurrences)
     const tagCounts = new Map<string, number>();
-    wallpapers.forEach((wallpaper: { tags: any; }) => {
+    wallpapers.forEach((wallpaper: { tags: any }) => {
       try {
         const tags = JSON.parse(wallpaper.tags || "[]");
         tags.forEach((tag: string) => {
@@ -76,7 +76,7 @@ export async function GET(request: NextRequest) {
 
     // Sort by count (most popular first) and limit to 20 results
     const sortedTags = tagsArray
-      .map(tag => ({
+      .map((tag) => ({
         tag,
         count: tagCounts.get(tag) || 0,
       }))
@@ -88,7 +88,7 @@ export async function GET(request: NextRequest) {
     console.error("Error fetching tags:", error);
     return NextResponse.json(
       { error: "Failed to fetch tags" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

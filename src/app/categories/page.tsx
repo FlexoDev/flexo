@@ -1,5 +1,5 @@
-import Link from "next/link"
-import { prisma } from "@/lib/prisma"
+import Link from "next/link";
+import { prisma } from "@/lib/prisma";
 
 const categories = [
   { name: "Nature", slug: "nature", emoji: "🌿" },
@@ -10,7 +10,7 @@ const categories = [
   { name: "Technology", slug: "technology", emoji: "💻" },
   { name: "Art", slug: "art", emoji: "🖼️" },
   { name: "Minimalist", slug: "minimalist", emoji: "⚪" },
-]
+];
 
 export default async function CategoriesPage() {
   // Get count for each category
@@ -20,10 +20,10 @@ export default async function CategoriesPage() {
         where: {
           category: category.name,
         },
-      })
-      return { ...category, count }
-    })
-  )
+      });
+      return { ...category, count };
+    }),
+  );
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 py-12">
@@ -51,7 +51,8 @@ export default async function CategoriesPage() {
                 {category.name}
               </h2>
               <p className="text-gray-600 dark:text-gray-400">
-                {category.count} {category.count === 1 ? "wallpaper" : "wallpapers"}
+                {category.count}{" "}
+                {category.count === 1 ? "wallpaper" : "wallpapers"}
               </p>
             </Link>
           ))}
@@ -67,5 +68,5 @@ export default async function CategoriesPage() {
         </div>
       </div>
     </div>
-  )
+  );
 }

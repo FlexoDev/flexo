@@ -35,7 +35,11 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { useToast } from "@/components/ToastProvider";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 
 interface User {
   id: string;
@@ -164,13 +168,15 @@ export default function ProfilePage() {
         const data = await res.json();
         setIsFollowing(data.following);
         setFollowerCount((prev) => (data.following ? prev + 1 : prev - 1));
-        
+
         // Show success toast
         showToast({
           type: "success",
-          title: data.following ? `Following @${username}` : `Unfollowed @${username}`,
-          description: data.following 
-            ? "You'll see their uploads in your feed" 
+          title: data.following
+            ? `Following @${username}`
+            : `Unfollowed @${username}`,
+          description: data.following
+            ? "You'll see their uploads in your feed"
             : "You can always follow them again later",
         });
       } else {
@@ -224,7 +230,7 @@ export default function ProfilePage() {
           {
             method: "POST",
             body: formData,
-          }
+          },
         );
 
         if (!cloudinaryRes.ok) {
@@ -258,9 +264,9 @@ export default function ProfilePage() {
               bio: data.user.bio,
               avatar: data.user.avatar,
             }
-          : null
+          : null,
       );
-      
+
       // Show success toast
       showToast({
         type: "success",
@@ -349,18 +355,18 @@ export default function ProfilePage() {
                           user.role === "OWNER"
                             ? "bg-purple-600 text-white"
                             : user.role === "ADMIN"
-                            ? "bg-red-600 text-white"
-                            : user.role === "CERTIFIED_ARTIST"
-                            ? "bg-blue-600 text-white"
-                            : user.role === "ARTIST"
-                            ? "bg-green-600 text-white"
-                            : user.role === "SENIOR_DEVELOPER"
-                            ? "bg-teal-500 text-white"
-                            : user.role === "DEVELOPER"
-                            ? "bg-cyan-500 text-white"
-                            : user.role === "PLUS"
-                            ? "bg-yellow-600 text-white"
-                            : "bg-gray-600 text-white"
+                              ? "bg-red-600 text-white"
+                              : user.role === "CERTIFIED_ARTIST"
+                                ? "bg-blue-600 text-white"
+                                : user.role === "ARTIST"
+                                  ? "bg-green-600 text-white"
+                                  : user.role === "SENIOR_DEVELOPER"
+                                    ? "bg-teal-500 text-white"
+                                    : user.role === "DEVELOPER"
+                                      ? "bg-cyan-500 text-white"
+                                      : user.role === "PLUS"
+                                        ? "bg-yellow-600 text-white"
+                                        : "bg-gray-600 text-white"
                         }`}
                       >
                         {user.role.replace("_", " ")}
@@ -616,12 +622,14 @@ export default function ProfilePage() {
                       </span>
                     </TooltipTrigger>
                     <TooltipContent>
-                      <p>{new Date(user.createdAt).toLocaleDateString("en-US", {
-                        weekday: "long",
-                        day: "numeric",
-                        month: "long",
-                        year: "numeric",
-                      })}</p>
+                      <p>
+                        {new Date(user.createdAt).toLocaleDateString("en-US", {
+                          weekday: "long",
+                          day: "numeric",
+                          month: "long",
+                          year: "numeric",
+                        })}
+                      </p>
                     </TooltipContent>
                   </Tooltip>
                 </p>
@@ -649,12 +657,12 @@ export default function ProfilePage() {
               No wallpapers uploaded yet
             </p>
             {isOwnProfile && (
-            <Link
-              href="/upload"
-              className="bg-green-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-green-700 inline-block"
-            >
-              Upload Your First Wallpaper
-            </Link>
+              <Link
+                href="/upload"
+                className="bg-green-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-green-700 inline-block"
+              >
+                Upload Your First Wallpaper
+              </Link>
             )}
           </div>
         )}

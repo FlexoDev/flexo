@@ -67,12 +67,19 @@ async function extractExifData(buffer: Buffer) {
       camera: tags.Model?.description || null,
       lens: tags.LensModel?.description || null,
       focalLength: tags.FocalLength?.description || null,
-      aperture: tags.FNumber?.description ? `f/${tags.FNumber.description}` : null,
+      aperture: tags.FNumber?.description
+        ? `f/${tags.FNumber.description}`
+        : null,
       shutterSpeed: tags.ExposureTime?.description || null,
       iso: tags.ISOSpeedRatings?.description || null,
       software: tags.Software?.description || null,
       dateTaken: tags.DateTimeOriginal?.description
-        ? new Date(tags.DateTimeOriginal.description.replace(/^(\d{4}):(\d{2}):(\d{2})/, "$1-$2-$3"))
+        ? new Date(
+            tags.DateTimeOriginal.description.replace(
+              /^(\d{4}):(\d{2}):(\d{2})/,
+              "$1-$2-$3",
+            ),
+          )
         : null,
     };
   } catch (error) {
@@ -105,12 +112,16 @@ export async function GET(request: NextRequest) {
       {
         status: 429,
         headers: {
-          "Retry-After": Math.ceil((rateLimitResult.resetTime - Date.now()) / 1000).toString(),
+          "Retry-After": Math.ceil(
+            (rateLimitResult.resetTime - Date.now()) / 1000,
+          ).toString(),
           "X-RateLimit-Limit": "100",
           "X-RateLimit-Remaining": "0",
-          "X-RateLimit-Reset": new Date(rateLimitResult.resetTime).toISOString(),
+          "X-RateLimit-Reset": new Date(
+            rateLimitResult.resetTime,
+          ).toISOString(),
         },
-      }
+      },
     );
   }
 
@@ -187,7 +198,9 @@ export async function GET(request: NextRequest) {
     ]);
 
     // If user is logged in, check which wallpapers they've liked
-    type WallpaperWithLike = typeof wallpapers[number] & { isLiked?: boolean };
+    type WallpaperWithLike = (typeof wallpapers)[number] & {
+      isLiked?: boolean;
+    };
     let wallpapersWithLikeStatus: WallpaperWithLike[] = wallpapers;
     if (session?.user) {
       const likedWallpapers = await prisma.like.findMany({
@@ -213,19 +226,19 @@ export async function GET(request: NextRequest) {
     const wallpapersWithStatus = wallpapersWithLikeStatus.map((w) => {
       const { reports, ...wallpaperData } = w;
       let status = null;
-      
+
       if (reports && reports.length > 0) {
         // Prioritize REVIEWING over PENDING
         const hasReviewing = reports.some((r) => r.status === "REVIEWING");
         const hasPending = reports.some((r) => r.status === "PENDING");
-        
+
         if (hasReviewing) {
           status = "REVIEWING";
         } else if (hasPending) {
           status = "PENDING";
         }
       }
-      
+
       return {
         ...wallpaperData,
         status,
@@ -265,12 +278,16 @@ export async function POST(request: NextRequest) {
       {
         status: 429,
         headers: {
-          "Retry-After": Math.ceil((rateLimitResult.resetTime - Date.now()) / 1000).toString(),
+          "Retry-After": Math.ceil(
+            (rateLimitResult.resetTime - Date.now()) / 1000,
+          ).toString(),
           "X-RateLimit-Limit": "5",
           "X-RateLimit-Remaining": "0",
-          "X-RateLimit-Reset": new Date(rateLimitResult.resetTime).toISOString(),
+          "X-RateLimit-Reset": new Date(
+            rateLimitResult.resetTime,
+          ).toISOString(),
         },
-      }
+      },
     );
   }
 
@@ -309,7 +326,9 @@ export async function POST(request: NextRequest) {
     // Validate file size
     if (file.size > MAX_FILE_SIZE) {
       return NextResponse.json(
-        { error: `File too large. Maximum size is ${MAX_FILE_SIZE / (1024 * 1024)}MB` },
+        {
+          error: `File too large. Maximum size is ${MAX_FILE_SIZE / (1024 * 1024)}MB`,
+        },
         { status: 400 },
       );
     }
@@ -324,8 +343,8 @@ export async function POST(request: NextRequest) {
 
     if (width < MIN_WIDTH || height < MIN_HEIGHT) {
       return NextResponse.json(
-        { 
-          error: `Image resolution too low. Minimum required: ${MIN_WIDTH}x${MIN_HEIGHT}px. Your image: ${width}x${height}px` 
+        {
+          error: `Image resolution too low. Minimum required: ${MIN_WIDTH}x${MIN_HEIGHT}px. Your image: ${width}x${height}px`,
         },
         { status: 400 },
       );
@@ -334,14 +353,14 @@ export async function POST(request: NextRequest) {
     // Validate aspect ratio
     const aspectRatio = width / height;
     const isValidRatio = ALLOWED_ASPECT_RATIOS.some(
-      (allowed) => Math.abs(aspectRatio - allowed.ratio) < 0.1
+      (allowed) => Math.abs(aspectRatio - allowed.ratio) < 0.1,
     );
 
     if (!isValidRatio) {
       const ratioNames = ALLOWED_ASPECT_RATIOS.map((r) => r.name).join(", ");
       return NextResponse.json(
-        { 
-          error: `Invalid aspect ratio. Supported ratios: ${ratioNames}. Your image ratio: ${(aspectRatio).toFixed(2)}` 
+        {
+          error: `Invalid aspect ratio. Supported ratios: ${ratioNames}. Your image ratio: ${aspectRatio.toFixed(2)}`,
         },
         { status: 400 },
       );
@@ -373,8 +392,8 @@ export async function POST(request: NextRequest) {
           const similarity = 100 - compareHashes(imageHash, existing.imageHash);
           if (similarity > 95) {
             return NextResponse.json(
-              { 
-                error: `This image appears to be a duplicate or very similar to "${existing.title}". Please upload original content.` 
+              {
+                error: `This image appears to be a duplicate or very similar to "${existing.title}". Please upload original content.`,
               },
               { status: 400 },
             );
@@ -385,7 +404,10 @@ export async function POST(request: NextRequest) {
 
     // Convert comma-separated tags to JSON array
     const tagsArray = tagsString
-      ? tagsString.split(",").map((tag) => tag.trim()).filter((tag) => tag.length > 0)
+      ? tagsString
+          .split(",")
+          .map((tag) => tag.trim())
+          .filter((tag) => tag.length > 0)
       : [];
     const tags = JSON.stringify(tagsArray);
 

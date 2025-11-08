@@ -1,6 +1,12 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState, startTransition } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+  startTransition,
+} from "react";
 
 type Theme = "light" | "dark" | "system";
 
@@ -14,7 +20,7 @@ const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [mounted, setMounted] = useState(false);
-  
+
   // Initialize theme - always "system" on server to avoid hydration mismatch
   const [theme, setThemeState] = useState<Theme>("system");
 
@@ -34,13 +40,13 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const applyTheme = () => {
       let isDark = false;
-      
+
       if (theme === "system") {
-        isDark = window.matchMedia("(prefers-color-scheme: dark)").matches; 
+        isDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
       } else {
         isDark = theme === "dark";
       }
-      
+
       document.documentElement.classList.toggle("dark", isDark);
     };
 

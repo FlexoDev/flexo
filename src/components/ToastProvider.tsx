@@ -27,8 +27,8 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   const dismissToast = useCallback((id: string) => {
     setToasts((prev) =>
       prev.map((toast) =>
-        toast.id === id ? { ...toast, isClosing: true } : toast
-      )
+        toast.id === id ? { ...toast, isClosing: true } : toast,
+      ),
     );
 
     // Remove after animation completes (300ms)
@@ -37,17 +37,20 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
     }, 300);
   }, []);
 
-  const showToast = useCallback((toast: Omit<Toast, "id">) => {
-    const id = Math.random().toString(36).substring(2, 9);
-    const newToast: Toast = { ...toast, id };
+  const showToast = useCallback(
+    (toast: Omit<Toast, "id">) => {
+      const id = Math.random().toString(36).substring(2, 9);
+      const newToast: Toast = { ...toast, id };
 
-    setToasts((prev) => [...prev, newToast]);
+      setToasts((prev) => [...prev, newToast]);
 
-    // Auto-dismiss after 2.7 seconds
-    setTimeout(() => {
-      dismissToast(id);
-    }, 2700);
-  }, [dismissToast]);
+      // Auto-dismiss after 2.7 seconds
+      setTimeout(() => {
+        dismissToast(id);
+      }, 2700);
+    },
+    [dismissToast],
+  );
 
   return (
     <ToastContext.Provider value={{ showToast, dismissToast }}>

@@ -4,7 +4,7 @@ import { prisma } from "@/lib/prisma";
 
 export async function PATCH(
   request: NextRequest,
-  { params }: { params: Promise<{ userId: string }> }
+  { params }: { params: Promise<{ userId: string }> },
 ) {
   try {
     const session = await auth();
@@ -28,7 +28,16 @@ export async function PATCH(
     const { role } = body;
 
     // Validate role
-    const validRoles = ["OWNER", "ADMIN", "CERTIFIED_ARTIST", "ARTIST", "SENIOR_DEVELOPER", "DEVELOPER", "PLUS", "NORMAL"];
+    const validRoles = [
+      "OWNER",
+      "ADMIN",
+      "CERTIFIED_ARTIST",
+      "ARTIST",
+      "SENIOR_DEVELOPER",
+      "DEVELOPER",
+      "PLUS",
+      "NORMAL",
+    ];
     if (!validRoles.includes(role)) {
       return NextResponse.json({ error: "Invalid role" }, { status: 400 });
     }
@@ -40,11 +49,17 @@ export async function PATCH(
     });
 
     if (targetUser?.role === "OWNER" && currentUser.role !== "OWNER") {
-      return NextResponse.json({ error: "Cannot modify owner account" }, { status: 403 });
+      return NextResponse.json(
+        { error: "Cannot modify owner account" },
+        { status: 403 },
+      );
     }
 
     if (role === "OWNER" && currentUser.role !== "OWNER") {
-      return NextResponse.json({ error: "Only owner can assign owner role" }, { status: 403 });
+      return NextResponse.json(
+        { error: "Only owner can assign owner role" },
+        { status: 403 },
+      );
     }
 
     // Update user role
@@ -56,6 +71,9 @@ export async function PATCH(
     return NextResponse.json({ success: true });
   } catch (error) {
     console.error("Error updating user role:", error);
-    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
+    return NextResponse.json(
+      { error: "Internal server error" },
+      { status: 500 },
+    );
   }
 }

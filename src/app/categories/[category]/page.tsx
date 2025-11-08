@@ -1,9 +1,9 @@
-import { prisma } from "@/lib/prisma"
-import { notFound } from "next/navigation"
-import WallpaperCard from "@/components/WallpaperCard"
-import Link from "next/link"
+import { prisma } from "@/lib/prisma";
+import { notFound } from "next/navigation";
+import WallpaperCard from "@/components/WallpaperCard";
+import Link from "next/link";
 
-type Params = Promise<{ category: string }>
+type Params = Promise<{ category: string }>;
 
 const categories = [
   "nature",
@@ -14,17 +14,18 @@ const categories = [
   "technology",
   "art",
   "minimalist",
-]
+];
 
 export default async function CategoryPage({ params }: { params: Params }) {
-  const { category } = await params
-  const categoryLower = category.toLowerCase()
+  const { category } = await params;
+  const categoryLower = category.toLowerCase();
 
   if (!categories.includes(categoryLower)) {
-    notFound()
+    notFound();
   }
 
-  const categoryTitle = category.charAt(0).toUpperCase() + category.slice(1).toLowerCase()
+  const categoryTitle =
+    category.charAt(0).toUpperCase() + category.slice(1).toLowerCase();
 
   const wallpapers = await prisma.wallpaper.findMany({
     where: {
@@ -50,7 +51,7 @@ export default async function CategoryPage({ params }: { params: Params }) {
         },
       },
     },
-  })
+  });
 
   return (
     <div className="min-h-screen bg-gray-50 py-12">
@@ -72,7 +73,7 @@ export default async function CategoryPage({ params }: { params: Params }) {
 
         {wallpapers.length > 0 ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-            {wallpapers.map((wallpaper: typeof wallpapers[0]) => (
+            {wallpapers.map((wallpaper: (typeof wallpapers)[0]) => (
               <WallpaperCard key={wallpaper.id} {...wallpaper} />
             ))}
           </div>
@@ -91,5 +92,5 @@ export default async function CategoryPage({ params }: { params: Params }) {
         )}
       </div>
     </div>
-  )
+  );
 }

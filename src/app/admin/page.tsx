@@ -221,7 +221,7 @@ export default function AdminPanel() {
   const updateReportStatus = async (
     reportId: string,
     status: string,
-    adminNotes?: string
+    adminNotes?: string,
   ) => {
     try {
       await fetch("/api/admin/reports", {
@@ -263,7 +263,7 @@ export default function AdminPanel() {
 
   const deleteReportedWallpaper = async (
     wallpaperId: string,
-    wallpaperTitle: string
+    wallpaperTitle: string,
   ) => {
     setWallpaperToDelete({ id: wallpaperId, title: wallpaperTitle });
     setDeleteDialogOpen(true);
@@ -743,10 +743,10 @@ export default function AdminPanel() {
                           report.status === "PENDING"
                             ? "bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-400"
                             : report.status === "REVIEWING"
-                            ? "bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-400"
-                            : report.status === "RESOLVED"
-                            ? "bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-400"
-                            : "bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-gray-300"
+                              ? "bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-400"
+                              : report.status === "RESOLVED"
+                                ? "bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-400"
+                                : "bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-gray-300"
                         }`}
                       >
                         {report.status}
@@ -828,7 +828,7 @@ export default function AdminPanel() {
                                 onClick={() =>
                                   deleteReportedWallpaper(
                                     report.wallpaper.id,
-                                    report.wallpaper.title
+                                    report.wallpaper.title,
                                   )
                                 }
                                 className="cursor-pointer text-red-600 dark:text-red-400 dark:hover:bg-gray-700 dark:focus:bg-gray-700 focus:text-red-600 dark:focus:text-red-400"

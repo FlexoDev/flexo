@@ -6,21 +6,27 @@ interface RateLimitEntry {
 const rateLimitMap = new Map<string, RateLimitEntry>();
 
 // Clean up old entries every 5 minutes
-setInterval(() => {
-  const now = Date.now();
-  for (const [key, entry] of rateLimitMap.entries()) {
-    if (now > entry.resetTime) {
-      rateLimitMap.delete(key);
+setInterval(
+  () => {
+    const now = Date.now();
+    for (const [key, entry] of rateLimitMap.entries()) {
+      if (now > entry.resetTime) {
+        rateLimitMap.delete(key);
+      }
     }
-  }
-}, 5 * 60 * 1000);
+  },
+  5 * 60 * 1000,
+);
 
 interface RateLimitConfig {
   maxRequests: number; // Maximum number of requests
-  windowMs: number;    // Time window in milliseconds
+  windowMs: number; // Time window in milliseconds
 }
 
-export function rateLimit(identifier: string, config: RateLimitConfig): {
+export function rateLimit(
+  identifier: string,
+  config: RateLimitConfig,
+): {
   success: boolean;
   remaining: number;
   resetTime: number;
