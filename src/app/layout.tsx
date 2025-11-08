@@ -5,7 +5,6 @@ import Navbar from "@/components/Navbar";
 import AuthProvider from "@/components/AuthProvider";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { ToastProvider } from "@/components/ToastProvider";
-import { Analytics } from "@vercel/analytics/next";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -80,7 +79,6 @@ export default function RootLayout({
             <ToastProvider>
               <Navbar />
               {children}
-              <Analytics />
             </ToastProvider>
           </AuthProvider>
         </ThemeProvider>
