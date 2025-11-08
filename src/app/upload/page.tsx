@@ -5,6 +5,7 @@ import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { useDropzone } from "react-dropzone";
 import Image from "next/image";
+import { Turnstile } from "@marsidev/react-turnstile";
 import { Spinner } from "@/components/ui/spinner";
 
 export default function UploadPage() {
@@ -20,6 +21,7 @@ export default function UploadPage() {
   });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [turnstileToken, setTurnstileToken] = useState("");
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
     accept: {
@@ -60,6 +62,11 @@ export default function UploadPage() {
       return;
     }
 
+    if (!turnstileToken) {
+      setError("Please complete the verification");
+      return;
+    }
+
     setLoading(true);
     setError("");
 
@@ -70,6 +77,7 @@ export default function UploadPage() {
       formDataToSend.append("description", formData.description);
       formDataToSend.append("category", formData.category);
       formDataToSend.append("tags", formData.tags);
+      formDataToSend.append("turnstileToken", turnstileToken);
 
       const res = await fetch("/api/wallpapers", {
         method: "POST",
@@ -245,6 +253,16 @@ export default function UploadPage() {
               </p>
             </div>
 
+            {/* Turnstile Widget */}
+            <div className="flex justify-center">
+              <Turnstile
+                siteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || "1x00000000000000000000AA"}
+                onSuccess={(token) => setTurnstileToken(token)}
+                onError={() => setTurnstileToken("")}
+                onExpire={() => setTurnstileToken("")}
+              />
+            </div>
+
             <div className="flex justify-end space-x-4">
               <button
                 type="button"
@@ -255,7 +273,7 @@ export default function UploadPage() {
               </button>
               <button
                 type="submit"
-                disabled={loading || !file}
+                disabled={loading || !file || !turnstileToken}
                 className="px-6 py-2 bg-green-600 dark:bg-green-700 text-white rounded-md hover:bg-green-700 dark:hover:bg-green-600 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {loading ? (
