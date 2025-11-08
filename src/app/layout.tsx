@@ -40,7 +40,9 @@ export const metadata: Metadata = {
       },
     ],
     locale: "en_US",
+    alternateLocale: "nl-NL",
     type: "website",
+    emails: ["flexodevs@gmail.com"],
   },
   // 🐦 Twitter card (for Twitter/X embeds)
   twitter: {
