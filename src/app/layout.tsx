@@ -24,16 +24,16 @@ export const metadata: Metadata = {
     { name: "Killer88967", url: "https://killerportfolio.vercel.app" },
     { name: "Cooper", url: "https://cooper55555.github.io/Cooper" },
   ],
-  // 🖼️ Open Graph (Discord, Facebook, etc.)
+    // 🖼️ Open Graph (Discord, Facebook, etc.)
   openGraph: {
     title: "FLEXO – Share Stunning Wallpapers",
     description:
       "Upload, download, and explore high-quality wallpapers from the FLEXO community.",
-    url: "https://flexo.vercel.app",
+    url: "https://flexo-neon.vercel.app",
     siteName: "FLEXO",
     images: [
       {
-        url: "/favicon.ico?favicon.0b3bf435.ico",
+        url: "/FLEXO_logo.png",
         width: 1200,
         height: 630,
         alt: "FLEXO wallpaper showcase",
@@ -49,7 +49,7 @@ export const metadata: Metadata = {
     description:
       "Upload, download, and explore high-quality wallpapers from the FLEXO community.",
     creator: "@Killer88967", // optional, your Twitter handle
-    images: ["/favicon.ico?favicon.0b3bf435.ico"],
+    images: ["/FLEXO_logo.png"],
   },
   // 🧠 Optional additional metadata
   keywords: [
@@ -61,7 +61,7 @@ export const metadata: Metadata = {
     "aesthetic",
   ],
   category: "Community",
-  metadataBase: new URL("https://flexo.vercel.app"),
+  metadataBase: new URL("https://flexo-neon.vercel.app"),
 };
 
 export default function RootLayout({
