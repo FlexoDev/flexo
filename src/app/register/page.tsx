@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Turnstile } from "@marsidev/react-turnstile";
 import { Spinner } from "@/components/ui/spinner";
+import { signIn } from "next-auth/react";
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -30,6 +31,9 @@ export default function RegisterPage() {
     setLoading(true);
 
     try {
+      // Lowercase the email before sending
+      const normalizedEmail = formData.email.toLowerCase();
+
       const res = await fetch("/api/auth/register", {
         method: "POST",
         headers: {
@@ -37,6 +41,7 @@ export default function RegisterPage() {
         },
         body: JSON.stringify({
           ...formData,
+          email: normalizedEmail,
           turnstileToken,
         }),
       });
@@ -46,7 +51,29 @@ export default function RegisterPage() {
       if (!res.ok) {
         setError(data.error || "Registration failed");
       } else {
-        router.push("/login");
+        if (data.requiresVerification) {
+          // Email verification enabled: store in localStorage and go to verify page
+          localStorage.setItem("pendingUser", JSON.stringify(data.pendingUser));
+          router.push(
+            `/verify-email?email=${encodeURIComponent(normalizedEmail)}`,
+          );
+        } else {
+          // No email verification: auto-login and redirect to explore
+          const signInResult = await signIn("credentials", {
+            email: normalizedEmail,
+            password: formData.password,
+            redirect: false,
+          });
+
+          if (signInResult?.ok) {
+            router.push("/explore");
+            router.refresh();
+          } else {
+            setError(
+              "Registration successful but login failed. Please try logging in manually.",
+            );
+          }
+        }
       }
     } catch {
       setError("An error occurred. Please try again.");
@@ -156,7 +183,7 @@ export default function RegisterPage() {
                 process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ||
                 "1x00000000000000000000AA"
               }
-              onSuccess={(token) => setTurnstileToken(token)}
+              onSuccess={(token: string) => setTurnstileToken(token)}
               onError={() => setTurnstileToken("")}
               onExpire={() => setTurnstileToken("")}
             />
@@ -166,16 +193,10 @@ export default function RegisterPage() {
             <button
               type="submit"
               disabled={loading || !turnstileToken}
-              className="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 disabled:opacity-50"
+              className="group relative w-full flex justify-center items-center gap-2 py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              {loading ? (
-                <>
-                  <Spinner />
-                  Creating account...
-                </>
-              ) : (
-                "Create account"
-              )}
+              {loading && <Spinner className="size-4" />}
+              {loading ? "Creating account..." : "Create account"}
             </button>
           </div>
         </form>

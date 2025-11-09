@@ -33,7 +33,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Check if user already exists
+    // Check if user already exists in database
     const existingUser = await prisma.user.findFirst({
       where: {
         OR: [{ email }, { username }],
@@ -50,40 +50,62 @@ export async function POST(request: NextRequest) {
     // Hash password
     const hashedPassword = await bcrypt.hash(password, 10);
 
-    // Generate verification token
-    const verificationToken = generateVerificationToken();
-    const verificationExpiry = getVerificationExpiry();
+    // Check if email verification is enabled
+    const emailVerificationEnabled =
+      process.env.EMAIL_VERIFICATION_ENABLED === "true";
 
-    // Create user with verification fields
-    const user = await prisma.user.create({
-      data: {
-        email,
-        username,
-        password: hashedPassword,
-        name,
-        role: "NORMAL",
-        emailVerified: false,
-        verificationToken,
-        verificationExpiry,
-      },
-    });
+    if (emailVerificationEnabled) {
+      // Email verification flow: store in localStorage
+      const verificationToken = generateVerificationToken();
+      const verificationExpiry = getVerificationExpiry();
 
-    // Send verification email
-    await sendVerificationEmail(email, verificationToken, username);
+      // Send verification email (but don't create user yet - will be stored in localStorage)
+      await sendVerificationEmail(email, verificationToken, username);
 
-    return NextResponse.json(
-      {
-        message:
-          "Registration successful! Please check your email to verify your account.",
-        user: {
-          id: user.id,
-          email: user.email,
-          username: user.username,
-          name: user.name,
+      return NextResponse.json(
+        {
+          message:
+            "Registration successful! Please check your email to verify your account.",
+          requiresVerification: true,
+          pendingUser: {
+            email,
+            username,
+            password: hashedPassword,
+            plainPassword: password, // Store plain password for auto-login after verification
+            name,
+            verificationToken,
+            verificationExpiry: verificationExpiry.toISOString(),
+          },
         },
-      },
-      { status: 201 },
-    );
+        { status: 201 },
+      );
+    } else {
+      // No email verification: create user immediately
+      const user = await prisma.user.create({
+        data: {
+          email,
+          username,
+          password: hashedPassword,
+          name,
+          role: "NORMAL",
+          emailVerified: true, // Auto-verified when verification is disabled
+        },
+      });
+
+      return NextResponse.json(
+        {
+          message: "Registration successful!",
+          requiresVerification: false,
+          user: {
+            id: user.id,
+            email: user.email,
+            username: user.username,
+            name: user.name,
+          },
+        },
+        { status: 201 },
+      );
+    }
   } catch (error) {
     console.error("Registration error:", error);
     if (error instanceof z.ZodError) {

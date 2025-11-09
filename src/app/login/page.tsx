@@ -29,13 +29,32 @@ export default function LoginPage() {
     setLoading(true);
 
     try {
+      // Lowercase the email before sending
+      const normalizedEmail = formData.email.toLowerCase();
+
       const result = await signIn("credentials", {
-        email: formData.email,
+        email: normalizedEmail,
         password: formData.password,
         redirect: false,
       });
 
       if (result?.error) {
+        // Check if there's a pending registration in localStorage
+        const pendingUserJson = localStorage.getItem("pendingUser");
+        if (pendingUserJson) {
+          try {
+            const pendingUser = JSON.parse(pendingUserJson);
+            if (pendingUser.email === normalizedEmail) {
+              setError(
+                "Please verify your email before logging in. Check your inbox for the verification code.",
+              );
+              return;
+            }
+          } catch {
+            // Invalid localStorage data, clear it
+            localStorage.removeItem("pendingUser");
+          }
+        }
         setError("Invalid email or password");
       } else {
         router.push("/");
@@ -85,7 +104,10 @@ export default function LoginPage() {
                 placeholder="Email address"
                 value={formData.email}
                 onChange={(e) =>
-                  setFormData({ ...formData, email: e.target.value })
+                  setFormData({
+                    ...formData,
+                    email: e.target.value.toLowerCase(),
+                  })
                 }
               />
             </div>
@@ -115,7 +137,7 @@ export default function LoginPage() {
                 process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ||
                 "1x00000000000000000000AA"
               }
-              onSuccess={(token) => setTurnstileToken(token)}
+              onSuccess={(token: string) => setTurnstileToken(token)}
               onError={() => setTurnstileToken("")}
               onExpire={() => setTurnstileToken("")}
             />
@@ -125,16 +147,10 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={loading || !turnstileToken}
-              className="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 disabled:opacity-50"
+              className="group relative w-full flex justify-center items-center gap-2 py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              {loading ? (
-                <>
-                  <Spinner />
-                  Signing in...
-                </>
-              ) : (
-                "Sign in"
-              )}
+              {loading && <Spinner className="size-4" />}
+              {loading ? "Signing in..." : "Sign in"}
             </button>
           </div>
         </form>

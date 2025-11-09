@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { rateLimit, getClientIp } from "@/lib/rate-limit";
+import { requireApiKey } from "@/lib/api-auth";
 
 type Params = Promise<{ username: string }>;
 
@@ -10,6 +11,10 @@ export async function GET(
   request: NextRequest,
   { params }: { params: Params },
 ) {
+  // Require USER API key
+  const apiKeyError = requireApiKey(request, "user");
+  if (apiKeyError) return apiKeyError;
+
   // Rate limit: 60 requests per minute per IP
   const ip = getClientIp(request);
   const rateLimitResult = rateLimit(ip, {
@@ -98,32 +103,26 @@ export async function GET(
     });
 
     // Add status from reports
-    const wallpapersWithStatus = wallpapers.map(
-      (w: { [x: string]: any; reports: any }) => {
-        const { reports, ...wallpaperData } = w;
-        let status = null;
+    const wallpapersWithStatus = wallpapers.map((w: typeof wallpapers[0]) => {
+      const { reports, ...wallpaperData } = w;
+      let status = null;
 
-        if (reports && reports.length > 0) {
-          const hasReviewing = reports.some(
-            (r: { status: string }) => r.status === "REVIEWING",
-          );
-          const hasPending = reports.some(
-            (r: { status: string }) => r.status === "PENDING",
-          );
+      if (reports && reports.length > 0) {
+        const hasReviewing = reports.some((r: { status: string }) => r.status === "REVIEWING");
+        const hasPending = reports.some((r: { status: string }) => r.status === "PENDING");
 
-          if (hasReviewing) {
-            status = "REVIEWING";
-          } else if (hasPending) {
-            status = "PENDING";
-          }
+        if (hasReviewing) {
+          status = "REVIEWING";
+        } else if (hasPending) {
+          status = "PENDING";
         }
+      }
 
-        return {
-          ...wallpaperData,
-          status,
-        };
-      },
-    );
+      return {
+        ...wallpaperData,
+        status,
+      };
+    });
 
     return NextResponse.json({ user, wallpapers: wallpapersWithStatus });
   } catch (error) {
@@ -140,6 +139,10 @@ export async function PATCH(
   request: NextRequest,
   { params }: { params: Params },
 ) {
+  // Require USER API key
+  const apiKeyError = requireApiKey(request, "user");
+  if (apiKeyError) return apiKeyError;
+
   try {
     const session = await auth();
     if (!session?.user) {

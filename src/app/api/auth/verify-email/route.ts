@@ -4,53 +4,94 @@ import { prisma } from "@/lib/prisma";
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
-    const token = searchParams.get("token");
+    const code = searchParams.get("code");
+    const email = searchParams.get("email");
 
-    if (!token) {
-      return NextResponse.redirect(
-        new URL("/login?error=invalid-token", request.url),
+    if (!code || !email) {
+      return NextResponse.json(
+        { error: "Code and email are required" },
+        { status: 400 },
       );
     }
 
-    // Find user with this token
-    const user = await prisma.user.findUnique({
-      where: { verificationToken: token },
+    return NextResponse.json({
+      message:
+        "Code and email validated. Send user data to complete verification.",
     });
+  } catch (error) {
+    console.error("Email verification error:", error);
+    return NextResponse.json({ error: "Verification failed" }, { status: 500 });
+  }
+}
 
-    if (!user) {
-      return NextResponse.redirect(
-        new URL("/login?error=invalid-token", request.url),
+export async function POST(request: NextRequest) {
+  try {
+    const body = await request.json();
+    const { code, email, userData } = body;
+
+    if (!code || !email || !userData) {
+      return NextResponse.json(
+        { error: "Code, email, and user data are required" },
+        { status: 400 },
+      );
+    }
+
+    // Validate the verification code matches
+    if (userData.verificationToken !== code) {
+      return NextResponse.json(
+        { error: "Invalid verification code" },
+        { status: 400 },
       );
     }
 
     // Check if token is expired
-    if (user.verificationExpiry && user.verificationExpiry < new Date()) {
-      // Delete expired unverified account
-      await prisma.user.delete({
-        where: { id: user.id },
-      });
-      return NextResponse.redirect(
-        new URL("/register?error=token-expired", request.url),
+    const expiryDate = new Date(userData.verificationExpiry);
+    if (expiryDate < new Date()) {
+      return NextResponse.json(
+        { error: "Verification code expired. Please register again." },
+        { status: 400 },
       );
     }
 
-    // Verify the user
-    await prisma.user.update({
-      where: { id: user.id },
+    // Check if user already exists in database
+    const existingUser = await prisma.user.findFirst({
+      where: {
+        OR: [{ email: userData.email }, { username: userData.username }],
+      },
+    });
+
+    if (existingUser) {
+      return NextResponse.json(
+        { error: "User with this email or username already exists" },
+        { status: 400 },
+      );
+    }
+
+    // Create the verified user in database
+    const user = await prisma.user.create({
       data: {
+        email: userData.email,
+        username: userData.username,
+        password: userData.password,
+        name: userData.name || null,
+        role: "NORMAL",
         emailVerified: true,
         verificationToken: null,
         verificationExpiry: null,
       },
     });
 
-    return NextResponse.redirect(
-      new URL("/login?success=email-verified", request.url),
-    );
+    return NextResponse.json({
+      message: "Email verified successfully! Account created.",
+      user: {
+        id: user.id,
+        email: user.email,
+        username: user.username,
+        name: user.name,
+      },
+    });
   } catch (error) {
     console.error("Email verification error:", error);
-    return NextResponse.redirect(
-      new URL("/login?error=verification-failed", request.url),
-    );
+    return NextResponse.json({ error: "Verification failed" }, { status: 500 });
   }
 }

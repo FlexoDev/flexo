@@ -1,9 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { rateLimit, getClientIp } from "@/lib/rate-limit";
+import { requireApiKey } from "@/lib/api-auth";
 
-// Public stats endpoint - no authentication required
+// Public stats endpoint
 export async function GET(request: NextRequest) {
+  // Require DATA API key
+  const apiKeyError = requireApiKey(request, "data");
+  if (apiKeyError) return apiKeyError;
+
   // Rate limit: 100 requests per minute per IP
   const ip = getClientIp(request);
   const rateLimitResult = rateLimit(ip, {

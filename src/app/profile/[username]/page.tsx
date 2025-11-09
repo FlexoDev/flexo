@@ -14,6 +14,7 @@ import WallpaperCard from "@/components/WallpaperCard";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { Spinner } from "@/components/ui/spinner";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import {
   Dialog,
@@ -222,23 +223,20 @@ export default function ProfilePage() {
       if (avatarFile) {
         const formData = new FormData();
         formData.append("file", avatarFile);
-        formData.append("upload_preset", "wallpaper_preset");
-        formData.append("folder", "avatars");
 
-        const cloudinaryRes = await fetch(
-          `https://api.cloudinary.com/v1_1/${process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME}/image/upload`,
-          {
-            method: "POST",
-            body: formData,
-          },
-        );
+        const uploadRes = await fetch("/api/upload/avatar", {
+          method: "POST",
+          body: formData,
+        });
 
-        if (!cloudinaryRes.ok) {
-          throw new Error("Failed to upload avatar");
+        if (!uploadRes.ok) {
+          const errorData = await uploadRes.json();
+          console.error("Avatar upload error:", errorData);
+          throw new Error(errorData.error || "Failed to upload avatar");
         }
 
-        const cloudinaryData = await cloudinaryRes.json();
-        avatarUrl = cloudinaryData.secure_url;
+        const uploadData = await uploadRes.json();
+        avatarUrl = uploadData.url;
       }
 
       const res = await fetch("/api/users/me", {
@@ -278,14 +276,20 @@ export default function ProfilePage() {
         setAvatarFile(null);
         setAvatarPreview(null);
       }, 1500);
-    } catch {
+    } catch (error) {
+      console.error("Profile update error:", error);
       // Show error toast
       showToast({
         type: "error",
         title: "Failed to update profile",
-        description: "Please try again.",
+        description:
+          error instanceof Error ? error.message : "Please try again.",
       });
-      setEditError("Failed to update profile. Please try again.");
+      setEditError(
+        error instanceof Error
+          ? error.message
+          : "Failed to update profile. Please try again.",
+      );
     } finally {
       setEditLoading(false);
     }
@@ -304,9 +308,9 @@ export default function ProfilePage() {
   if (loading) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-green-600 mx-auto"></div>
-          <p className="mt-4 text-gray-600">Loading profile...</p>
+        <div className="flex flex-col items-center gap-3">
+          <Spinner className="size-8" />
+          <p className="text-muted-foreground">Loading profile...</p>
         </div>
       </div>
     );
@@ -497,6 +501,7 @@ export default function ProfilePage() {
                             disabled={editLoading}
                             className="bg-green-600 hover:bg-green-700 dark:bg-green-700 dark:hover:bg-green-600"
                           >
+                            {editLoading && <Spinner className="mr-2 size-4" />}
                             {editLoading ? "Saving..." : "Save Changes"}
                           </Button>
                         </DialogFooter>
@@ -516,7 +521,7 @@ export default function ProfilePage() {
                     >
                       {followLoading ? (
                         <>
-                          <div className="w-5 h-5 border-2 border-current border-t-transparent rounded-full animate-spin"></div>
+                          <Spinner className="size-5" />
                           <span>
                             {isFollowing ? "Unfollowing..." : "Following..."}
                           </span>

@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import cloudinary from "@/lib/cloudinary";
 import { verifyTurnstileToken } from "@/lib/turnstile";
 import { rateLimit, getClientIp } from "@/lib/rate-limit";
+import { requireApiKey } from "@/lib/api-auth";
 import sharp from "sharp";
 import ExifReader from "exifreader";
 
@@ -99,6 +100,10 @@ async function extractExifData(buffer: Buffer) {
 
 // GET all wallpapers with filters
 export async function GET(request: NextRequest) {
+  // Require WALLPAPER API key
+  const apiKeyError = requireApiKey(request, "wallpaper");
+  if (apiKeyError) return apiKeyError;
+
   // Rate limit: 100 requests per minute per IP (browsing should be fast)
   const ip = getClientIp(request);
   const rateLimitResult = rateLimit(ip, {
@@ -139,18 +144,27 @@ export async function GET(request: NextRequest) {
     const where: Record<string, unknown> = {};
 
     if (category) {
-      where.category = category;
+      where.category = {
+        equals: category,
+        mode: "insensitive",
+      };
     }
 
     if (search) {
       where.OR = [
-        { title: { contains: search } },
-        { description: { contains: search } },
+        { title: { contains: search, mode: "insensitive" } },
+        { description: { contains: search, mode: "insensitive" } },
+        { tags: { contains: search, mode: "insensitive" } },
       ];
     }
 
     if (tag) {
-      where.tags = { contains: tag };
+      // Tags are stored as JSON array, so we need to search within the JSON string
+      // This will match if the tag appears anywhere in the tags array
+      where.tags = {
+        contains: tag,
+        mode: "insensitive",
+      };
     }
 
     if (userId) {
@@ -207,7 +221,7 @@ export async function GET(request: NextRequest) {
         where: {
           userId: session.user.id,
           wallpaperId: {
-            in: wallpapers.map((w) => w.id),
+            in: wallpapers.map((w: { id: string }) => w.id),
           },
         },
         select: {
@@ -215,22 +229,22 @@ export async function GET(request: NextRequest) {
         },
       });
 
-      const likedIds = new Set(likedWallpapers.map((l) => l.wallpaperId));
-      wallpapersWithLikeStatus = wallpapers.map((w) => ({
+      const likedIds = new Set(likedWallpapers.map((l: { wallpaperId: string }) => l.wallpaperId));
+      wallpapersWithLikeStatus = wallpapers.map((w: typeof wallpapers[0]) => ({
         ...w,
         isLiked: likedIds.has(w.id),
       }));
     }
 
     // Add status from reports (show the most critical status)
-    const wallpapersWithStatus = wallpapersWithLikeStatus.map((w) => {
+    const wallpapersWithStatus = wallpapersWithLikeStatus.map((w: typeof wallpapersWithLikeStatus[0]) => {
       const { reports, ...wallpaperData } = w;
       let status = null;
 
       if (reports && reports.length > 0) {
         // Prioritize REVIEWING over PENDING
-        const hasReviewing = reports.some((r) => r.status === "REVIEWING");
-        const hasPending = reports.some((r) => r.status === "PENDING");
+        const hasReviewing = reports.some((r: { status: string }) => r.status === "REVIEWING");
+        const hasPending = reports.some((r: { status: string }) => r.status === "PENDING");
 
         if (hasReviewing) {
           status = "REVIEWING";
@@ -265,6 +279,10 @@ export async function GET(request: NextRequest) {
 
 // POST - Upload new wallpaper
 export async function POST(request: NextRequest) {
+  // Require WALLPAPER API key
+  const apiKeyError = requireApiKey(request, "wallpaper");
+  if (apiKeyError) return apiKeyError;
+
   // Rate limit: 5 requests per hour per IP (prevent spam uploads)
   const ip = getClientIp(request);
   const rateLimitResult = rateLimit(`upload:${ip}`, {

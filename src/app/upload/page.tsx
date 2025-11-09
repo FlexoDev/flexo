@@ -44,8 +44,10 @@ export default function UploadPage() {
   if (status === "loading") {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <Spinner />
-        Loading...
+        <div className="flex flex-col items-center gap-3">
+          <Spinner className="size-8" />
+          <p className="text-muted-foreground">Loading...</p>
+        </div>
       </div>
     );
   }
@@ -277,16 +279,10 @@ export default function UploadPage() {
               <button
                 type="submit"
                 disabled={loading || !file || !turnstileToken}
-                className="px-6 py-2 bg-green-600 dark:bg-green-700 text-white rounded-md hover:bg-green-700 dark:hover:bg-green-600 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="px-6 py-2 bg-green-600 dark:bg-green-700 text-white rounded-md hover:bg-green-700 dark:hover:bg-green-600 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 justify-center"
               >
-                {loading ? (
-                  <>
-                    <Spinner />
-                    Uploading...
-                  </>
-                ) : (
-                  "Upload"
-                )}
+                {loading && <Spinner className="size-4" />}
+                {loading ? "Uploading..." : "Upload"}
               </button>
             </div>
           </form>

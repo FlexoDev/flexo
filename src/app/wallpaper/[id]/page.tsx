@@ -361,9 +361,9 @@ export default function WallpaperDetailPage() {
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <div className="text-xl text-gray-600 dark:text-gray-400">
-          <Spinner />
-          Loading...
+        <div className="flex flex-col items-center gap-3">
+          <Spinner className="size-8" />
+          <p className="text-xl text-muted-foreground">Loading...</p>
         </div>
       </div>
     );
