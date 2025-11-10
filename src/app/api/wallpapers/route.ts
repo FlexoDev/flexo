@@ -277,12 +277,8 @@ export async function GET(request: NextRequest) {
   }
 }
 
-// POST - Upload new wallpaper
+// POST - Upload new wallpaper - Requires authentication (no API key needed for logged-in users)
 export async function POST(request: NextRequest) {
-  // Require WALLPAPER API key
-  const apiKeyError = requireApiKey(request, "wallpaper");
-  if (apiKeyError) return apiKeyError;
-
   // Rate limit: 5 requests per hour per IP (prevent spam uploads)
   const ip = getClientIp(request);
   const rateLimitResult = rateLimit(`upload:${ip}`, {

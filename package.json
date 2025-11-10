@@ -7,7 +7,9 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "postinstall": "prisma generate"
+    "postinstall": "prisma generate",
+    "prisma:migrate": "prisma migrate dev",
+    "keys": "node -e \"console.log(require('child_process').execSync('openssl rand -hex ' + process.argv[1]).toString())\""
   },
   "dependencies": {
     "@heroicons/react": "^2.2.0",

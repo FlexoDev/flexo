@@ -90,7 +90,7 @@ export default function ExplorePage() {
         params.append("search", debouncedSearchQuery);
       }
 
-      fetch(`/api/wallpapers?${params.toString()}`)
+      fetch(`/api/public/wallpapers?${params.toString()}`)
         .then((res) => res.json())
         .then((data) => {
           setWallpapers(data.wallpapers);

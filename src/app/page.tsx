@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
 import { useState, useEffect } from "react";
 import WallpaperCard from "@/components/WallpaperCard";
 import WallpaperSkeleton from "@/components/WallpaperSkeleton";
@@ -44,8 +43,8 @@ export default function Home() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // Fetch recent wallpapers
-    fetch("/api/wallpapers?limit=8")
+    // Fetch recent wallpapers via public proxy
+    fetch("/api/public/wallpapers?limit=8")
       .then((res) => res.json())
       .then((data) => {
         setWallpapers(data.wallpapers);
@@ -56,14 +55,14 @@ export default function Home() {
         setLoading(false);
       });
 
-    // Fetch public stats
-    fetch("/api/stats")
+    // Fetch public stats via proxy
+    fetch("/api/public/stats")
       .then((res) => res.json())
       .then((data) =>
         setStats({
           totalWallpapers: data.totalWallpapers,
           totalUsers: data.totalUsers,
-        }),
+        })
       )
       .catch((err) => console.error("Error fetching stats:", err));
   }, []);

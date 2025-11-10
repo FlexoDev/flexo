@@ -2,19 +2,14 @@ import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { rateLimit, getClientIp } from "@/lib/rate-limit";
-import { requireApiKey } from "@/lib/api-auth";
 
 type Params = Promise<{ username: string }>;
 
-// GET user profile
+// GET user profile - No API key required, public endpoint
 export async function GET(
   request: NextRequest,
   { params }: { params: Params },
 ) {
-  // Require USER API key
-  const apiKeyError = requireApiKey(request, "user");
-  if (apiKeyError) return apiKeyError;
-
   // Rate limit: 60 requests per minute per IP
   const ip = getClientIp(request);
   const rateLimitResult = rateLimit(ip, {
@@ -134,15 +129,11 @@ export async function GET(
   }
 }
 
-// PATCH - Update user profile
+// PATCH - Update user profile - Requires authentication (no API key needed for logged-in users)
 export async function PATCH(
   request: NextRequest,
   { params }: { params: Params },
 ) {
-  // Require USER API key
-  const apiKeyError = requireApiKey(request, "user");
-  if (apiKeyError) return apiKeyError;
-
   try {
     const session = await auth();
     if (!session?.user) {

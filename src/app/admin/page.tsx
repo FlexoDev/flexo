@@ -180,7 +180,11 @@ export default function AdminPanel() {
 
   const loadStats = async () => {
     try {
-      const res = await fetch("/api/admin/stats");
+      const res = await fetch("/api/admin/stats", {
+        headers: {
+          "x-api-key": "flexo_master_key_2025_all_access_secure_random_string",
+        },
+      });
       const data = await res.json();
       setStats(data);
     } catch (error) {
@@ -190,7 +194,11 @@ export default function AdminPanel() {
 
   const loadUsers = async () => {
     try {
-      const res = await fetch("/api/admin/users");
+      const res = await fetch("/api/admin/users", {
+        headers: {
+          "x-api-key": "flexo_master_key_2025_all_access_secure_random_string",
+        },
+      });
       const data = await res.json();
       setUsers(data.users);
     } catch (error) {
@@ -200,7 +208,11 @@ export default function AdminPanel() {
 
   const loadWallpapers = async () => {
     try {
-      const res = await fetch("/api/admin/wallpapers");
+      const res = await fetch("/api/admin/wallpapers", {
+        headers: {
+          "x-api-key": "flexo_master_key_2025_all_access_secure_random_string",
+        },
+      });
       const data = await res.json();
       setWallpapers(data.wallpapers);
     } catch (error) {
@@ -210,7 +222,11 @@ export default function AdminPanel() {
 
   const loadReports = async () => {
     try {
-      const res = await fetch("/api/admin/reports");
+      const res = await fetch("/api/admin/reports", {
+        headers: {
+          "x-api-key": "flexo_master_key_2025_all_access_secure_random_string",
+        },
+      });
       const data = await res.json();
       setReports(data.reports);
     } catch (error) {
@@ -226,7 +242,10 @@ export default function AdminPanel() {
     try {
       await fetch("/api/admin/reports", {
         method: "PATCH",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          "x-api-key": "flexo_master_key_2025_all_access_secure_random_string",
+        },
         body: JSON.stringify({ reportId, status, adminNotes }),
       });
       await loadReports();
@@ -239,7 +258,10 @@ export default function AdminPanel() {
     try {
       await fetch(`/api/admin/users/${userId}/role`, {
         method: "PATCH",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          "x-api-key": "flexo_master_key_2025_all_access_secure_random_string",
+        },
         body: JSON.stringify({ role: newRole }),
       });
       await loadUsers();
@@ -370,7 +392,7 @@ export default function AdminPanel() {
               } whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm flex items-center space-x-2`}
             >
               <UserGroupIcon className="w-5 h-5" />
-              <span>Users ({users.length})</span>
+              <span>Users ({users?.length || 0})</span>
             </button>
             <button
               onClick={() => setActiveTab("wallpapers")}
@@ -381,7 +403,7 @@ export default function AdminPanel() {
               } whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm flex items-center space-x-2`}
             >
               <PhotoIcon className="w-5 h-5" />
-              <span>Wallpapers ({wallpapers.length})</span>
+              <span>Wallpapers ({wallpapers?.length || 0})</span>
             </button>
             <button
               onClick={() => setActiveTab("reports")}
@@ -392,7 +414,7 @@ export default function AdminPanel() {
               } whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm flex items-center space-x-2`}
             >
               <FlagIcon className="w-5 h-5" />
-              <span>Reports ({reports.length})</span>
+              <span>Reports ({reports?.length || 0})</span>
             </button>
           </nav>
         </div>
@@ -479,7 +501,7 @@ export default function AdminPanel() {
                 </tr>
               </thead>
               <tbody className="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
-                {users.map((user) => (
+                {users?.map((user) => (
                   <tr key={user.id}>
                     <td className="px-6 py-4 whitespace-nowrap">
                       <div className="flex items-center">
@@ -615,7 +637,7 @@ export default function AdminPanel() {
                 </tr>
               </thead>
               <tbody className="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
-                {wallpapers.map((wallpaper) => (
+                {wallpapers?.map((wallpaper) => (
                   <tr key={wallpaper.id}>
                     <td className="px-6 py-4 whitespace-nowrap">
                       <div className="flex items-center space-x-3">
@@ -694,7 +716,7 @@ export default function AdminPanel() {
                 </tr>
               </thead>
               <tbody className="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
-                {reports.map((report) => (
+                {reports?.map((report) => (
                   <tr key={report.id}>
                     <td className="px-6 py-4 whitespace-nowrap">
                       <div className="flex items-center space-x-3">
@@ -860,7 +882,7 @@ export default function AdminPanel() {
                 ))}
               </tbody>
             </table>
-            {reports.length === 0 && (
+            {reports?.length === 0 && (
               <div className="text-center py-12">
                 <p className="text-gray-500 dark:text-gray-400">
                   No reports found

@@ -56,6 +56,7 @@ export default function AvatarDropdownMenu() {
           setLoading(false);
         });
     } else if (status === "unauthenticated") {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setLoading(false);
     }
   }, [session, status]);

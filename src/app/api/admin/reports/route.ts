@@ -1,48 +1,26 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-
-const ADMIN_API_KEY = process.env.ADMIN_API_KEY;
-
-function validateAdminReportsKey(request: NextRequest) {
-  if (!ADMIN_API_KEY) {
-    console.error("ADMIN_API_KEY is not configured");
-    return NextResponse.json(
-      { error: "Server configuration error" },
-      { status: 500 }
-    );
-  }
-
-  const providedKey =
-    request.headers.get("x-admin-api-key") ||
-    request.headers.get("x-api-key") ||
-    request.nextUrl.searchParams.get("api_key");
-
-  if (!providedKey || providedKey !== ADMIN_API_KEY) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
-
-  return null;
-}
+import { requireApiKey } from "@/lib/api-auth";
 
 // GET all reports (admin only)
 export async function GET(request: NextRequest) {
+  // Require ADMIN API key (or master key)
+  const apiKeyError = requireApiKey(request, "admin");
+  if (apiKeyError) return apiKeyError;
+
   try {
-    const apiKeyValidation = validateAdminReportsKey(request);
-    if (apiKeyValidation) {
-      return apiKeyValidation;
-    }
-
+    // If API key is valid, check for session OR just allow API key access
     const session = await auth();
-    if (!session?.user) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    
+    // If there's a session, verify the role
+    if (session?.user) {
+      const allowedRoles = ["OWNER", "ADMIN", "SENIOR_DEVELOPER", "DEVELOPER"];
+      if (!allowedRoles.includes(session.user.role || "")) {
+        return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+      }
     }
-
-    // Check if user is admin or owner
-    const allowedRoles = ["OWNER", "ADMIN", "SENIOR_DEVELOPER", "DEVELOPER"];
-    if (!allowedRoles.includes(session.user.role || "")) {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-    }
+    // If no session, API key alone is sufficient (for external access)
 
     const searchParams = request.nextUrl.searchParams;
     const status = searchParams.get("status");
@@ -95,22 +73,22 @@ export async function GET(request: NextRequest) {
 
 // PATCH - Update report status
 export async function PATCH(request: NextRequest) {
+  // Require ADMIN API key (or master key)
+  const apiKeyError = requireApiKey(request, "admin");
+  if (apiKeyError) return apiKeyError;
+
   try {
-    const apiKeyValidation = validateAdminReportsKey(request);
-    if (apiKeyValidation) {
-      return apiKeyValidation;
-    }
-
+    // If API key is valid, check for session OR just allow API key access
     const session = await auth();
-    if (!session?.user) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    
+    // If there's a session, verify the role
+    if (session?.user) {
+      const allowedRoles = ["OWNER", "ADMIN", "SENIOR_DEVELOPER", "DEVELOPER"];
+      if (!allowedRoles.includes(session.user.role || "")) {
+        return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+      }
     }
-
-    // Check if user is admin or owner
-    const allowedRoles = ["OWNER", "ADMIN", "SENIOR_DEVELOPER", "DEVELOPER"];
-    if (!allowedRoles.includes(session.user.role || "")) {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-    }
+    // If no session, API key alone is sufficient (for external access)
 
     const body = await request.json();
     const { reportId, status, adminNotes } = body;
@@ -136,7 +114,7 @@ export async function PATCH(request: NextRequest) {
           ? new Date()
           : null,
         resolvedBy: ["RESOLVED", "DISMISSED"].includes(status)
-          ? session.user.id
+          ? session?.user?.id || null
           : null,
       },
       include: {
