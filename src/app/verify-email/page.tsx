@@ -145,12 +145,12 @@ function VerifyEmailContent() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center p-4">
+    <div className="flex min-h-screen items-center justify-center p-4 bg-gray-50 dark:bg-gray-900">
       <div className="w-full max-w-md space-y-6">
         <div className="space-y-2 text-center">
-          <h1 className="text-3xl font-bold">Verify Your Email</h1>
-          <p className="text-muted-foreground">
-            We sent a 6-digit code to <strong>{email}</strong>
+          <h1 className="text-3xl font-bold text-gray-900 dark:text-gray-100">Verify Your Email</h1>
+          <p className="text-gray-600 dark:text-gray-400">
+            We sent a 6-digit code to <strong className="text-gray-900 dark:text-gray-100">{email}</strong>
           </p>
         </div>
 
@@ -162,24 +162,24 @@ function VerifyEmailContent() {
               value={code}
               onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
               maxLength={6}
-              className="text-center text-2xl tracking-widest"
+              className="text-center text-2xl tracking-widest dark:bg-gray-800 dark:border-gray-600 dark:text-gray-100"
               required
             />
           </div>
 
-          <Button type="submit" className="w-full" disabled={isLoading}>
+          <Button type="submit" className="w-full bg-green-600 dark:bg-green-700 hover:bg-green-700 dark:hover:bg-green-600" disabled={isLoading}>
             {isLoading && <Spinner className="mr-2 size-4" />}
             {isLoading ? "Verifying..." : "Verify Email"}
           </Button>
         </form>
 
         <div className="text-center">
-          <p className="text-sm text-muted-foreground">
+          <p className="text-sm text-gray-600 dark:text-gray-400">
             Didn&apos;t receive the code?{" "}
             <button
               onClick={handleResend}
               disabled={isResending}
-              className="text-primary hover:underline disabled:opacity-50 inline-flex items-center gap-1"
+              className="font-medium text-green-600 dark:text-green-400 hover:text-green-700 dark:hover:text-green-300 underline disabled:opacity-50 inline-flex items-center gap-1"
             >
               {isResending && <Spinner className="size-3" />}
               {isResending ? "Sending..." : "Resend"}

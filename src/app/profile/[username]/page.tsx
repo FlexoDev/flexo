@@ -107,7 +107,11 @@ export default function ProfilePage() {
   useEffect(() => {
     async function fetchProfile() {
       try {
-        const res = await fetch(`/api/users/${username}`);
+        const res = await fetch(`/api/users/${username}`, {
+          headers: {
+            "x-api-key": process.env.NEXT_PUBLIC_API_MASTER_KEY || "",
+          },
+        });
         if (!res.ok) {
           const errorData = await res.text();
           console.error("API Error:", res.status, errorData);

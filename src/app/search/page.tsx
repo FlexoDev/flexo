@@ -130,7 +130,11 @@ function SearchPageContent() {
       if (category !== "all") {
         url += `&category=${encodeURIComponent(category)}`;
       }
-      const res = await fetch(url);
+      const res = await fetch(url, {
+        headers: {
+          "x-api-key": process.env.NEXT_PUBLIC_API_MASTER_KEY || "",
+        },
+      });
       const data = await res.json();
       let results = data.wallpapers || [];
 
@@ -153,7 +157,11 @@ function SearchPageContent() {
       if (category !== "all") {
         url += `&category=${encodeURIComponent(category)}`;
       }
-      const res = await fetch(url);
+      const res = await fetch(url, {
+        headers: {
+          "x-api-key": process.env.NEXT_PUBLIC_API_MASTER_KEY || "",
+        },
+      });
       const data = await res.json();
       let results = data.wallpapers || [];
 
@@ -174,7 +182,7 @@ function SearchPageContent() {
         return [...results].sort((a, b) => b._count.likes - a._count.likes);
       case "downloads":
         return [...results].sort(
-          (a, b) => b._count.downloadRecords - a._count.downloadRecords,
+          (a, b) => b._count.downloadRecords - a._count.downloadRecords
         );
       case "recent":
       default:
@@ -184,7 +192,14 @@ function SearchPageContent() {
 
   const fetchTags = async (searchQuery: string) => {
     try {
-      const res = await fetch(`/api/tags?q=${encodeURIComponent(searchQuery)}`);
+      const res = await fetch(
+        `/api/tags?q=${encodeURIComponent(searchQuery)}`,
+        {
+          headers: {
+            "x-api-key": process.env.NEXT_PUBLIC_API_MASTER_KEY || "",
+          },
+        }
+      );
       const data = await res.json();
       setTags(data.tags || []);
     } catch (error) {
@@ -195,7 +210,9 @@ function SearchPageContent() {
 
   const fetchPopularTags = async () => {
     try {
-      const res = await fetch("/api/tags?limit=12");
+      const res = await fetch("/api/tags?limit=12", {
+        headers: { "x-api-key": process.env.NEXT_PUBLIC_API_MASTER_KEY || "" },
+      });
       const data = await res.json();
       setPopularTags(data.tags || []);
     } catch (error) {
@@ -539,7 +556,7 @@ function SearchPageContent() {
                       key={tag.tag}
                       onClick={() =>
                         router.push(
-                          `/search?tag=${encodeURIComponent(tag.tag)}`,
+                          `/search?tag=${encodeURIComponent(tag.tag)}`
                         )
                       }
                       className="group inline-flex items-center gap-2 px-4 py-2 bg-green-50 dark:bg-green-900/20 hover:bg-green-100 dark:hover:bg-green-900/30 text-green-700 dark:text-green-300 rounded-full transition-colors border border-green-200 dark:border-green-800"

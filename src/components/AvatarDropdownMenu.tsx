@@ -12,6 +12,9 @@ import {
   SunIcon,
   MoonIcon,
   MonitorIcon,
+  CompassIcon,
+  LayoutGridIcon,
+  SearchIcon,
 } from "lucide-react";
 import { Avatar, AvatarImage, AvatarFallback } from "./ui/avatar";
 import {
@@ -125,6 +128,41 @@ export default function AvatarDropdownMenu() {
         </DropdownMenuLabel>
         <DropdownMenuSeparator className="bg-gray-200 dark:bg-gray-700" />
 
+        {/* Mobile Navigation - Only visible on mobile */}
+        <div className="md:hidden">
+          <DropdownMenuItem
+            asChild
+            className="cursor-pointer text-gray-900 dark:text-gray-100 focus:bg-gray-100 dark:focus:bg-gray-700"
+          >
+            <Link href="/explore">
+              <CompassIcon className="w-4 h-4 mr-2" />
+              Explore
+            </Link>
+          </DropdownMenuItem>
+
+          <DropdownMenuItem
+            asChild
+            className="cursor-pointer text-gray-900 dark:text-gray-100 focus:bg-gray-100 dark:focus:bg-gray-700"
+          >
+            <Link href="/categories">
+              <LayoutGridIcon className="w-4 h-4 mr-2" />
+              Categories
+            </Link>
+          </DropdownMenuItem>
+
+          <DropdownMenuItem
+            asChild
+            className="cursor-pointer text-gray-900 dark:text-gray-100 focus:bg-gray-100 dark:focus:bg-gray-700"
+          >
+            <Link href="/search">
+              <SearchIcon className="w-4 h-4 mr-2" />
+              Search
+            </Link>
+          </DropdownMenuItem>
+
+          <DropdownMenuSeparator className="bg-gray-200 dark:bg-gray-700" />
+        </div>
+
         <DropdownMenuItem
           asChild
           className="cursor-pointer text-gray-900 dark:text-gray-100 focus:bg-gray-100 dark:focus:bg-gray-700"
@@ -145,43 +183,48 @@ export default function AvatarDropdownMenu() {
           </Link>
         </DropdownMenuItem>
 
-        <DropdownMenuSeparator className="bg-gray-200 dark:bg-gray-700" />
+        <div className="sm:hidden">
+          <DropdownMenuSeparator className="bg-gray-200 dark:bg-gray-700" />
 
-        <DropdownMenuSub>
-          <DropdownMenuSubTrigger className="cursor-pointer text-gray-900 dark:text-gray-100 focus:bg-gray-100 dark:focus:bg-gray-700">
-            {theme === "system" ? (
-              <MonitorIcon className="w-4 h-4 mr-2" />
-            ) : theme === "dark" ? (
-              <MoonIcon className="w-4 h-4 mr-2" />
-            ) : (
-              <SunIcon className="w-4 h-4 mr-2" />
-            )}
-            <span>Theme</span>
-          </DropdownMenuSubTrigger>
-          <DropdownMenuSubContent className="bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700">
-            <DropdownMenuItem
-              onClick={() => setTheme("light")}
-              className="cursor-pointer text-gray-900 dark:text-gray-100 focus:bg-gray-100 dark:focus:bg-gray-700"
+          <DropdownMenuSub>
+            <DropdownMenuSubTrigger
+              id="chickenNuggetFuck"
+              className="cursor-pointer text-gray-900 dark:text-gray-100 focus:bg-gray-100 dark:focus:bg-gray-700 dark:data-[state=open]:bg-gray-700"
             >
-              <SunIcon className="w-4 h-4 mr-2" />
-              Light
-            </DropdownMenuItem>
-            <DropdownMenuItem
-              onClick={() => setTheme("dark")}
-              className="cursor-pointer text-gray-900 dark:text-gray-100 focus:bg-gray-100 dark:focus:bg-gray-700"
-            >
-              <MoonIcon className="w-4 h-4 mr-2" />
-              Dark
-            </DropdownMenuItem>
-            <DropdownMenuItem
-              onClick={() => setTheme("system")}
-              className="cursor-pointer text-gray-900 dark:text-gray-100 focus:bg-gray-100 dark:focus:bg-gray-700"
-            >
-              <MonitorIcon className="w-4 h-4 mr-2" />
-              System
-            </DropdownMenuItem>
-          </DropdownMenuSubContent>
-        </DropdownMenuSub>
+              {theme === "system" ? (
+                <MonitorIcon className="w-4 h-4 mr-2" />
+              ) : theme === "dark" ? (
+                <MoonIcon className="w-4 h-4 mr-2" />
+              ) : (
+                <SunIcon className="w-4 h-4 mr-2" />
+              )}
+              <span>Theme</span>
+            </DropdownMenuSubTrigger>
+            <DropdownMenuSubContent className="bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700">
+              <DropdownMenuItem
+                onClick={() => setTheme("light")}
+                className="cursor-pointer text-gray-900 dark:text-gray-100 focus:bg-gray-100 dark:focus:bg-gray-700"
+              >
+                <SunIcon className="w-4 h-4 mr-2" />
+                Light
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={() => setTheme("dark")}
+                className="cursor-pointer text-gray-900 dark:text-gray-100 focus:bg-gray-100 dark:focus:bg-gray-700"
+              >
+                <MoonIcon className="w-4 h-4 mr-2" />
+                Dark
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={() => setTheme("system")}
+                className="cursor-pointer text-gray-900 dark:text-gray-100 focus:bg-gray-100 dark:focus:bg-gray-700"
+              >
+                <MonitorIcon className="w-4 h-4 mr-2" />
+                System
+              </DropdownMenuItem>
+            </DropdownMenuSubContent>
+          </DropdownMenuSub>
+        </div>
 
         {isAdmin && (
           <>

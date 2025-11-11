@@ -54,19 +54,19 @@ export default async function CategoryPage({ params }: { params: Params }) {
   });
 
   return (
-    <div className="min-h-screen bg-gray-50 py-12">
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 py-12">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="mb-8">
           <Link
             href="/categories"
-            className="text-green-600 hover:text-green-700 font-medium mb-4 inline-block"
+            className="text-green-600 dark:text-green-400 hover:text-green-700 dark:hover:text-green-300 font-medium mb-4 inline-block"
           >
             ← Back to Categories
           </Link>
-          <h1 className="text-4xl font-bold text-gray-900 mb-2">
+          <h1 className="text-4xl font-bold text-gray-900 dark:text-gray-100 mb-2">
             {categoryTitle} Wallpapers
           </h1>
-          <p className="text-gray-600">
+          <p className="text-gray-600 dark:text-gray-400">
             Explore {wallpapers.length} {categoryTitle.toLowerCase()} wallpapers
           </p>
         </div>
@@ -78,13 +78,13 @@ export default async function CategoryPage({ params }: { params: Params }) {
             ))}
           </div>
         ) : (
-          <div className="text-center py-12 bg-white rounded-lg shadow">
-            <p className="text-gray-500 text-lg mb-4">
+          <div className="text-center py-12 bg-white dark:bg-gray-800 rounded-lg shadow dark:shadow-gray-900/50">
+            <p className="text-gray-500 dark:text-gray-400 text-lg mb-4">
               No {categoryTitle.toLowerCase()} wallpapers found yet
             </p>
             <Link
               href="/upload"
-              className="bg-green-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-green-700 inline-block"
+              className="bg-green-600 dark:bg-green-700 text-white px-6 py-3 rounded-lg font-semibold hover:bg-green-700 dark:hover:bg-green-600 inline-block"
             >
               Upload First {categoryTitle} Wallpaper
             </Link>

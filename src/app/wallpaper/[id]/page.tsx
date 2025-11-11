@@ -115,7 +115,11 @@ export default function WallpaperDetailPage() {
   useEffect(() => {
     const loadWallpaper = async () => {
       try {
-        const res = await fetch(`/api/wallpapers/${params.id}`);
+        const res = await fetch(`/api/wallpapers/${params.id}`, {
+          headers: {
+            "x-api-key": process.env.NEXT_PUBLIC_API_MASTER_KEY || "",
+          },
+        });
         if (!res.ok) {
           console.error("Failed to fetch wallpaper:", res.status);
           setLoading(false);
@@ -148,6 +152,11 @@ export default function WallpaperDetailPage() {
             const firstTag = tags[0].trim();
             const relatedRes = await fetch(
               `/api/wallpapers?tag=${encodeURIComponent(firstTag)}&limit=4`,
+              {
+                headers: {
+                  "x-api-key": process.env.NEXT_PUBLIC_API_MASTER_KEY || "",
+                },
+              },
             );
             const relatedData = await relatedRes.json();
             // Filter out the current wallpaper
@@ -168,7 +177,11 @@ export default function WallpaperDetailPage() {
 
   const fetchWallpaper = async () => {
     try {
-      const res = await fetch(`/api/wallpapers/${params.id}`);
+      const res = await fetch(`/api/wallpapers/${params.id}`, {
+        headers: {
+          "x-api-key": process.env.NEXT_PUBLIC_API_MASTER_KEY || "",
+        },
+      });
       const data = await res.json();
       setWallpaper(data);
       setLikes(data._count.likes);
