@@ -19,11 +19,11 @@ const API_KEY_MAP: Record<ApiKeyType, string> = {
 function hasMasterKey(request: NextRequest): boolean {
   const apiKey = request.headers.get("x-api-key");
   const masterKey = process.env.API_MASTER_KEY;
-  
+
   if (!apiKey || !masterKey) {
     return false;
   }
-  
+
   return apiKey === masterKey;
 }
 
@@ -35,7 +35,7 @@ function hasMasterKey(request: NextRequest): boolean {
  */
 export function verifyApiKey(
   request: NextRequest,
-  requiredKeyType: ApiKeyType
+  requiredKeyType: ApiKeyType,
 ): boolean {
   // Master key works for everything
   if (hasMasterKey(request)) {
@@ -43,13 +43,13 @@ export function verifyApiKey(
   }
 
   const apiKey = request.headers.get("x-api-key");
-  
+
   if (!apiKey) {
     return false;
   }
 
   const validKey = API_KEY_MAP[requiredKeyType];
-  
+
   if (!validKey) {
     console.error(`API key not configured for type: ${requiredKeyType}`);
     return false;
@@ -67,17 +67,17 @@ export function verifyApiKey(
  */
 export function requireApiKey(
   request: NextRequest,
-  requiredKeyType: ApiKeyType
+  requiredKeyType: ApiKeyType,
 ): NextResponse | null {
   const isValid = verifyApiKey(request, requiredKeyType);
 
   if (!isValid) {
     return NextResponse.json(
-      { 
+      {
         error: "Unauthorized - Invalid or missing API key",
-        message: `This endpoint requires a valid ${requiredKeyType.toUpperCase()} API key or MASTER API key in the x-api-key header`
+        message: `This endpoint requires a valid ${requiredKeyType.toUpperCase()} API key or MASTER API key in the x-api-key header`,
       },
-      { status: 401 }
+      { status: 401 },
     );
   }
 
@@ -93,7 +93,7 @@ export function requireApiKey(
  */
 export function hasApiKeyOrSession(
   request: NextRequest,
-  requiredKeyType?: ApiKeyType
+  requiredKeyType?: ApiKeyType,
 ): boolean {
   // Check for master key first
   if (hasMasterKey(request)) {
@@ -111,7 +111,7 @@ export function hasApiKeyOrSession(
     return false;
   }
 
-  return Object.values(API_KEY_MAP).some(key => key && apiKey === key);
+  return Object.values(API_KEY_MAP).some((key) => key && apiKey === key);
 }
 
 /**
@@ -122,7 +122,7 @@ export function hasApiKeyOrSession(
  */
 export function verifyAnyApiKey(
   request: NextRequest,
-  allowedKeyTypes: ApiKeyType[]
+  allowedKeyTypes: ApiKeyType[],
 ): boolean {
   // Master key works for everything
   if (hasMasterKey(request)) {
@@ -140,17 +140,17 @@ export function verifyAnyApiKey(
  */
 export function requireAnyApiKey(
   request: NextRequest,
-  allowedKeyTypes: ApiKeyType[]
+  allowedKeyTypes: ApiKeyType[],
 ): NextResponse | null {
   const isValid = verifyAnyApiKey(request, allowedKeyTypes);
 
   if (!isValid) {
     return NextResponse.json(
-      { 
+      {
         error: "Unauthorized - Invalid or missing API key",
-        message: `This endpoint requires one of the following API keys: ${allowedKeyTypes.join(", ").toUpperCase()} or MASTER API key`
+        message: `This endpoint requires one of the following API keys: ${allowedKeyTypes.join(", ").toUpperCase()} or MASTER API key`,
       },
-      { status: 401 }
+      { status: 401 },
     );
   }
 

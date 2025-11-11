@@ -98,13 +98,17 @@ export async function GET(
     });
 
     // Add status from reports
-    const wallpapersWithStatus = wallpapers.map((w: typeof wallpapers[0]) => {
+    const wallpapersWithStatus = wallpapers.map((w: (typeof wallpapers)[0]) => {
       const { reports, ...wallpaperData } = w;
       let status = null;
 
       if (reports && reports.length > 0) {
-        const hasReviewing = reports.some((r: { status: string }) => r.status === "REVIEWING");
-        const hasPending = reports.some((r: { status: string }) => r.status === "PENDING");
+        const hasReviewing = reports.some(
+          (r: { status: string }) => r.status === "REVIEWING",
+        );
+        const hasPending = reports.some(
+          (r: { status: string }) => r.status === "PENDING",
+        );
 
         if (hasReviewing) {
           status = "REVIEWING";

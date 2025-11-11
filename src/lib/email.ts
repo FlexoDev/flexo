@@ -24,7 +24,7 @@ export function getVerificationExpiry(): Date {
 export async function sendVerificationEmail(
   email: string,
   code: string,
-  username: string
+  username: string,
 ) {
   if (!process.env.GMAIL_USER || !process.env.GMAIL_APP_PASSWORD) {
     console.error("Gmail credentials are not configured");

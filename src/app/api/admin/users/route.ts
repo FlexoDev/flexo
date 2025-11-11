@@ -11,7 +11,7 @@ export async function GET(request: NextRequest) {
   try {
     // If API key is valid, check for session OR just allow API key access
     const session = await auth();
-    
+
     // If there's a session, verify the role
     if (session?.user) {
       const user = await prisma.user.findUnique({

@@ -229,35 +229,45 @@ export async function GET(request: NextRequest) {
         },
       });
 
-      const likedIds = new Set(likedWallpapers.map((l: { wallpaperId: string }) => l.wallpaperId));
-      wallpapersWithLikeStatus = wallpapers.map((w: typeof wallpapers[0]) => ({
-        ...w,
-        isLiked: likedIds.has(w.id),
-      }));
+      const likedIds = new Set(
+        likedWallpapers.map((l: { wallpaperId: string }) => l.wallpaperId),
+      );
+      wallpapersWithLikeStatus = wallpapers.map(
+        (w: (typeof wallpapers)[0]) => ({
+          ...w,
+          isLiked: likedIds.has(w.id),
+        }),
+      );
     }
 
     // Add status from reports (show the most critical status)
-    const wallpapersWithStatus = wallpapersWithLikeStatus.map((w: typeof wallpapersWithLikeStatus[0]) => {
-      const { reports, ...wallpaperData } = w;
-      let status = null;
+    const wallpapersWithStatus = wallpapersWithLikeStatus.map(
+      (w: (typeof wallpapersWithLikeStatus)[0]) => {
+        const { reports, ...wallpaperData } = w;
+        let status = null;
 
-      if (reports && reports.length > 0) {
-        // Prioritize REVIEWING over PENDING
-        const hasReviewing = reports.some((r: { status: string }) => r.status === "REVIEWING");
-        const hasPending = reports.some((r: { status: string }) => r.status === "PENDING");
+        if (reports && reports.length > 0) {
+          // Prioritize REVIEWING over PENDING
+          const hasReviewing = reports.some(
+            (r: { status: string }) => r.status === "REVIEWING",
+          );
+          const hasPending = reports.some(
+            (r: { status: string }) => r.status === "PENDING",
+          );
 
-        if (hasReviewing) {
-          status = "REVIEWING";
-        } else if (hasPending) {
-          status = "PENDING";
+          if (hasReviewing) {
+            status = "REVIEWING";
+          } else if (hasPending) {
+            status = "PENDING";
+          }
         }
-      }
 
-      return {
-        ...wallpaperData,
-        status,
-      };
-    });
+        return {
+          ...wallpaperData,
+          status,
+        };
+      },
+    );
 
     return NextResponse.json({
       wallpapers: wallpapersWithStatus,

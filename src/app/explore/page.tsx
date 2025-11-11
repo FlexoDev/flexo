@@ -259,9 +259,9 @@ export default function ExplorePage() {
         </div>
 
         {wallpapers.length > 0 ? (
-          <div 
+          <div
             className={`grid ${currentGrid?.class} gap-6 transition-opacity duration-300 ${
-              isTransitioning ? 'opacity-0' : 'opacity-100'
+              isTransitioning ? "opacity-0" : "opacity-100"
             }`}
           >
             {wallpapers.map((wallpaper, index) => (
@@ -273,9 +273,11 @@ export default function ExplorePage() {
             ))}
           </div>
         ) : (
-          <div className={`text-center py-12 bg-white dark:bg-gray-800 rounded-lg shadow transition-opacity duration-300 ${
-            isTransitioning ? 'opacity-0' : 'opacity-100'
-          }`}>
+          <div
+            className={`text-center py-12 bg-white dark:bg-gray-800 rounded-lg shadow transition-opacity duration-300 ${
+              isTransitioning ? "opacity-0" : "opacity-100"
+            }`}
+          >
             <p className="text-gray-500 dark:text-gray-400 text-lg">
               No wallpapers found
             </p>

@@ -55,7 +55,7 @@ function VerifyEmailContent() {
 
       if (response.ok) {
         toast.success("Email verified successfully! Logging you in...");
-        
+
         // Auto-login if password is available
         if (password) {
           const signInResult = await signIn("credentials", {
@@ -117,9 +117,14 @@ function VerifyEmailContent() {
     <div className="flex min-h-screen items-center justify-center p-4 bg-gray-50 dark:bg-gray-900">
       <div className="w-full max-w-md space-y-6">
         <div className="space-y-2 text-center">
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-gray-100">Verify Your Email</h1>
+          <h1 className="text-3xl font-bold text-gray-900 dark:text-gray-100">
+            Verify Your Email
+          </h1>
           <p className="text-gray-600 dark:text-gray-400">
-            We sent a 6-digit code to <strong className="text-gray-900 dark:text-gray-100">{email}</strong>
+            We sent a 6-digit code to{" "}
+            <strong className="text-gray-900 dark:text-gray-100">
+              {email}
+            </strong>
           </p>
         </div>
 
@@ -190,11 +195,13 @@ function VerifyEmailContent() {
 
 export default function VerifyEmailPage() {
   return (
-    <Suspense fallback={
-      <div className="min-h-screen flex items-center justify-center bg-background">
-        <Spinner className="size-8" />
-      </div>
-    }>
+    <Suspense
+      fallback={
+        <div className="min-h-screen flex items-center justify-center bg-background">
+          <Spinner className="size-8" />
+        </div>
+      }
+    >
       <VerifyEmailContent />
     </Suspense>
   );

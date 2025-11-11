@@ -25,7 +25,7 @@ export async function verifyTurnstileToken(token: string): Promise<boolean> {
           secret: secretKey,
           response: token,
         }),
-      }
+      },
     );
 
     const data = await response.json();

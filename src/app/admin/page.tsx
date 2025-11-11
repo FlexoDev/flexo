@@ -15,6 +15,7 @@ import {
   ClockIcon,
   EllipsisVerticalIcon,
   TrashIcon,
+  ChevronDownIcon,
 } from "@heroicons/react/24/outline";
 import {
   DropdownMenu,
@@ -110,8 +111,62 @@ const roleColors: Record<string, string> = {
     "bg-blue-600 text-white dark:bg-blue-800 dark:text-blue-100",
   ARTIST: "bg-green-600 text-white dark:bg-green-800 dark:text-green-100",
   PLUS: "bg-yellow-600 text-black dark:bg-yellow-700 dark:text-yellow-100",
-  NORMAL: "bg-gray-600 text-white dark:bg-gray-800 dark:text-gray-200",
+  NORMAL: "bg-gray-600 text-white dark:bg-gray-900 dark:text-gray-200",
 };
+
+const roleLabels: Record<string, string> = {
+  OWNER: "Owner",
+  SENIOR_DEVELOPER: "Senior Developer",
+  DEVELOPER: "Developer",
+  ADMIN: "Admin",
+  CERTIFIED_ARTIST: "Certified Artist",
+  ARTIST: "Artist",
+  PLUS: "Plus",
+  NORMAL: "Normal",
+};
+
+const roleDropdownOptions = [
+  { value: "SENIOR_DEVELOPER", label: roleLabels.SENIOR_DEVELOPER },
+  { value: "DEVELOPER", label: roleLabels.DEVELOPER },
+  { value: "ADMIN", label: roleLabels.ADMIN },
+  { value: "CERTIFIED_ARTIST", label: roleLabels.CERTIFIED_ARTIST },
+  { value: "ARTIST", label: roleLabels.ARTIST },
+  { value: "PLUS", label: roleLabels.PLUS },
+  { value: "NORMAL", label: roleLabels.NORMAL },
+];
+
+const reportStatusClasses: Record<string, string> = {
+  PENDING:
+    "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400",
+  REVIEWING: "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400",
+  RESOLVED:
+    "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400",
+  DISMISSED: "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300",
+};
+
+const avatarPalette = [
+  "6366f1",
+  "ef4444",
+  "f59e0b",
+  "10b981",
+  "3b82f6",
+  "8b5cf6",
+  "ec4899",
+  "14b8a6",
+  "f97316",
+  "06b6d4",
+];
+
+const getAvatarColor = (username: string) =>
+  `#${avatarPalette[username.charCodeAt(0) % avatarPalette.length]}`;
+
+const formatDate = (value: string) => new Date(value).toLocaleDateString();
+
+const getReportStatusClasses = (status: string) =>
+  `px-2 inline-flex items-center justify-center rounded-full text-xs font-semibold leading-5 ${
+    reportStatusClasses[status] ||
+    "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300"
+  }`;
 
 export default function AdminPanel() {
   const { data: session, status } = useSession();
@@ -237,7 +292,7 @@ export default function AdminPanel() {
   const updateReportStatus = async (
     reportId: string,
     status: string,
-    adminNotes?: string,
+    adminNotes?: string
   ) => {
     try {
       await fetch("/api/admin/reports", {
@@ -270,6 +325,86 @@ export default function AdminPanel() {
     }
   };
 
+  const RoleControl = ({
+    user,
+    className = "",
+  }: {
+    user: User;
+    className?: string;
+  }) => {
+    const isOwnerLocked = user.role === "OWNER" && userRole !== "OWNER";
+    const roleClass = roleColors[user.role] || roleColors.NORMAL;
+    const roleName = roleLabels[user.role] || user.role;
+
+    if (isOwnerLocked) {
+      return (
+        <span
+          className={`inline-flex items-center justify-center rounded-full px-3 py-1 text-xs font-semibold ${roleClass} ${className}`}
+        >
+          Owner
+        </span>
+      );
+    }
+
+    const availableRoles =
+      userRole === "OWNER"
+        ? [{ value: "OWNER", label: roleLabels.OWNER }, ...roleDropdownOptions]
+        : roleDropdownOptions;
+
+    const triggerClasses = [
+      "inline-flex items-center justify-center gap-1 rounded-full px-3 py-1 text-xs font-semibold transition-colors",
+      roleClass,
+      className,
+    ]
+      .filter(Boolean)
+      .join(" ");
+
+    return (
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <button
+            type="button"
+            className={triggerClasses}
+            aria-label={`Change role for ${user.username}`}
+          >
+            <span>{roleName}</span>
+            <ChevronDownIcon className="h-3.5 w-3.5" />
+          </button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent
+          align="start"
+          className="w-48 dark:border-gray-700 dark:bg-gray-800"
+        >
+          <DropdownMenuLabel className="text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
+            Assign role
+          </DropdownMenuLabel>
+          <DropdownMenuSeparator className="dark:bg-gray-700" />
+          {availableRoles.map((role) => (
+            <DropdownMenuItem
+              key={role.value}
+              onSelect={(event) => {
+                event.preventDefault();
+                if (role.value !== user.role) {
+                  updateUserRole(user.id, role.value);
+                }
+              }}
+              className={`flex cursor-pointer items-center justify-between text-sm dark:text-gray-200 ${
+                role.value === user.role
+                  ? "bg-gray-100 text-gray-900 dark:bg-gray-700 dark:text-white"
+                  : ""
+              }`}
+            >
+              <span>{role.label}</span>
+              {role.value === user.role && (
+                <span className="text-xs text-green-500">Current</span>
+              )}
+            </DropdownMenuItem>
+          ))}
+        </DropdownMenuContent>
+      </DropdownMenu>
+    );
+  };
+
   const deleteWallpaper = async (wallpaperId: string) => {
     if (!confirm("Are you sure you want to delete this wallpaper?")) return;
 
@@ -285,10 +420,83 @@ export default function AdminPanel() {
 
   const deleteReportedWallpaper = async (
     wallpaperId: string,
-    wallpaperTitle: string,
+    wallpaperTitle: string
   ) => {
     setWallpaperToDelete({ id: wallpaperId, title: wallpaperTitle });
     setDeleteDialogOpen(true);
+  };
+
+  const ReportActionMenu = ({ report }: { report: Report }) => {
+    if (!(report.status === "PENDING" || report.status === "REVIEWING")) {
+      return null;
+    }
+
+    return (
+      <DropdownMenu>
+        <DropdownMenuTrigger className="rounded p-1 transition-colors hover:bg-gray-100 dark:hover:bg-gray-700">
+          <EllipsisVerticalIcon className="h-5 w-5 text-gray-600 dark:text-gray-400" />
+        </DropdownMenuTrigger>
+        <DropdownMenuContent className="dark:border-gray-700 dark:bg-gray-800">
+          <DropdownMenuLabel className="dark:text-gray-300">
+            Actions
+          </DropdownMenuLabel>
+          <DropdownMenuSeparator className="dark:bg-gray-700" />
+
+          {report.status === "PENDING" && (
+            <DropdownMenuItem
+              onClick={() => updateReportStatus(report.id, "REVIEWING")}
+              className="cursor-pointer dark:text-gray-300 dark:hover:bg-gray-700 dark:focus:bg-gray-700"
+            >
+              <ClockIcon className="mr-2 h-4 w-4 text-blue-500" />
+              Start Review
+            </DropdownMenuItem>
+          )}
+
+          <DropdownMenuItem
+            onClick={() => updateReportStatus(report.id, "RESOLVED")}
+            className="cursor-pointer dark:text-gray-300 dark:hover:bg-gray-700 dark:focus:bg-gray-700"
+          >
+            <ShieldCheckIcon className="mr-2 h-4 w-4 text-green-500" />
+            Mark as Resolved
+          </DropdownMenuItem>
+
+          <DropdownMenuItem
+            onClick={() => updateReportStatus(report.id, "DISMISSED")}
+            className="cursor-pointer dark:text-gray-300 dark:hover:bg-gray-700 dark:focus:bg-gray-700"
+          >
+            <svg
+              className="mr-2 h-4 w-4 text-gray-500"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M6 18L18 6M6 6l12 12"
+              />
+            </svg>
+            Dismiss
+          </DropdownMenuItem>
+
+          <DropdownMenuSeparator className="dark:bg-gray-700" />
+
+          <DropdownMenuItem
+            onClick={() =>
+              deleteReportedWallpaper(
+                report.wallpaper.id,
+                report.wallpaper.title
+              )
+            }
+            className="cursor-pointer text-red-600 focus:text-red-600 dark:text-red-400 dark:hover:bg-gray-700 dark:focus:bg-gray-700 dark:focus:text-red-400"
+          >
+            <TrashIcon className="mr-2 h-4 w-4" />
+            Delete Wallpaper
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    );
   };
 
   const confirmDeleteWallpaper = async () => {
@@ -355,10 +563,10 @@ export default function AdminPanel() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 py-12">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="mb-8">
-          <div className="flex items-center space-x-3 mb-2">
+    <div className="min-h-screen bg-gray-50 py-8 dark:bg-gray-900 sm:py-12">
+      <div className="mx-auto w-full max-w-7xl space-y-8 px-4 sm:px-6 lg:px-8">
+        <div>
+          <div className="mb-2 flex flex-wrap items-center gap-3">
             <ShieldCheckIcon className="w-10 h-10 text-green-600 dark:text-green-400" />
             <h1 className="text-4xl font-bold text-gray-900 dark:text-gray-100">
               Admin Panel
@@ -370,15 +578,15 @@ export default function AdminPanel() {
         </div>
 
         {/* Tabs */}
-        <div className="mb-8 border-b border-gray-200 dark:border-gray-700">
-          <nav className="-mb-px flex space-x-8">
+        <div className="border-b border-gray-200 dark:border-gray-700">
+          <nav className="-mb-px flex flex-wrap gap-3">
             <button
               onClick={() => setActiveTab("stats")}
               className={`${
                 activeTab === "stats"
                   ? "border-green-500 text-green-600 dark:text-green-400"
                   : "border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:border-gray-300 dark:hover:border-gray-600"
-              } whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm flex items-center space-x-2`}
+              } flex min-w-[140px] flex-1 items-center justify-center gap-2 whitespace-nowrap border-b-2 px-2 py-3 text-sm font-medium transition-colors sm:flex-none sm:px-4`}
             >
               <ChartBarIcon className="w-5 h-5" />
               <span>Statistics</span>
@@ -389,7 +597,7 @@ export default function AdminPanel() {
                 activeTab === "users"
                   ? "border-green-500 text-green-600 dark:text-green-400"
                   : "border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:border-gray-300 dark:hover:border-gray-600"
-              } whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm flex items-center space-x-2`}
+              } flex min-w-[140px] flex-1 items-center justify-center gap-2 whitespace-nowrap border-b-2 px-2 py-3 text-sm font-medium transition-colors sm:flex-none sm:px-4`}
             >
               <UserGroupIcon className="w-5 h-5" />
               <span>Users ({users?.length || 0})</span>
@@ -400,7 +608,7 @@ export default function AdminPanel() {
                 activeTab === "wallpapers"
                   ? "border-green-500 text-green-600 dark:text-green-400"
                   : "border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:border-gray-300 dark:hover:border-gray-600"
-              } whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm flex items-center space-x-2`}
+              } flex min-w-[140px] flex-1 items-center justify-center gap-2 whitespace-nowrap border-b-2 px-2 py-3 text-sm font-medium transition-colors sm:flex-none sm:px-4`}
             >
               <PhotoIcon className="w-5 h-5" />
               <span>Wallpapers ({wallpapers?.length || 0})</span>
@@ -411,7 +619,7 @@ export default function AdminPanel() {
                 activeTab === "reports"
                   ? "border-green-500 text-green-600 dark:text-green-400"
                   : "border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:border-gray-300 dark:hover:border-gray-600"
-              } whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm flex items-center space-x-2`}
+              } flex min-w-[140px] flex-1 items-center justify-center gap-2 whitespace-nowrap border-b-2 px-2 py-3 text-sm font-medium transition-colors sm:flex-none sm:px-4`}
             >
               <FlagIcon className="w-5 h-5" />
               <span>Reports ({reports?.length || 0})</span>
@@ -479,414 +687,495 @@ export default function AdminPanel() {
 
         {/* Users Tab */}
         {activeTab === "users" && (
-          <div className="bg-white dark:bg-gray-800 rounded-lg shadow overflow-hidden">
-            <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
-              <thead className="bg-gray-50 dark:bg-gray-700">
-                <tr>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
-                    User
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
-                    Role
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
-                    Stats
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
-                    Joined
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
-                    Actions
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
-                {users?.map((user) => (
-                  <tr key={user.id}>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <div className="flex items-center">
-                        <Link
-                          href={`/profile/${user.username}`}
-                          className="flex items-center space-x-3"
-                        >
-                          {user.avatar ? (
-                            <Image
-                              src={user.avatar}
-                              alt={user.username}
-                              width={40}
-                              height={40}
-                              className="rounded-full"
-                            />
-                          ) : (
-                            <div
-                              className="w-10 h-10 rounded-full flex items-center justify-center text-white font-semibold text-sm"
-                              style={{
-                                backgroundColor: `#${
-                                  [
-                                    "6366f1",
-                                    "ef4444",
-                                    "f59e0b",
-                                    "10b981",
-                                    "3b82f6",
-                                    "8b5cf6",
-                                    "ec4899",
-                                    "14b8a6",
-                                    "f97316",
-                                    "06b6d4",
-                                  ][user.username.charCodeAt(0) % 10]
-                                }`,
-                              }}
+          <div className="overflow-hidden rounded-2xl bg-white shadow dark:bg-gray-800">
+            {users?.length ? (
+              <>
+                <div className="hidden overflow-x-auto md:block">
+                  <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
+                    <thead className="bg-gray-50 dark:bg-gray-700">
+                      <tr>
+                        <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-300">
+                          User
+                        </th>
+                        <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-300">
+                          Role
+                        </th>
+                        <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-300">
+                          Stats
+                        </th>
+                        <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-300">
+                          Joined
+                        </th>
+                        <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-300">
+                          Actions
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-gray-200 bg-white dark:divide-gray-700 dark:bg-gray-800">
+                      {users.map((user) => (
+                        <tr key={user.id}>
+                          <td className="px-6 py-4 whitespace-nowrap">
+                            <div className="flex items-center">
+                              <Link
+                                href={`/profile/${user.username}`}
+                                className="flex items-center space-x-3"
+                              >
+                                {user.avatar ? (
+                                  <Image
+                                    src={user.avatar}
+                                    alt={user.username}
+                                    width={40}
+                                    height={40}
+                                    className="rounded-full"
+                                  />
+                                ) : (
+                                  <div
+                                    className="flex h-10 w-10 items-center justify-center rounded-full text-sm font-semibold text-white"
+                                    style={{
+                                      backgroundColor: getAvatarColor(
+                                        user.username
+                                      ),
+                                    }}
+                                  >
+                                    {user.username[0].toUpperCase()}
+                                  </div>
+                                )}
+                                <div>
+                                  <div className="text-sm font-medium text-gray-900 dark:text-gray-100">
+                                    {user.name || user.username}
+                                  </div>
+                                  <div className="text-sm text-gray-500 dark:text-gray-400">
+                                    @{user.username}
+                                  </div>
+                                </div>
+                              </Link>
+                            </div>
+                          </td>
+                          <td className="px-6 py-4 whitespace-nowrap">
+                            <RoleControl user={user} />
+                          </td>
+                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+                            {user._count.wallpapers} wallpapers •{" "}
+                            {user._count.followers} followers
+                          </td>
+                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+                            {formatDate(user.createdAt)}
+                          </td>
+                          <td className="px-6 py-4 whitespace-nowrap text-sm">
+                            <Link
+                              href={`/profile/${user.username}`}
+                              className="font-medium text-green-600 hover:text-green-900 dark:text-green-400 dark:hover:text-green-300"
                             >
-                              {user.username[0].toUpperCase()}
-                            </div>
-                          )}
-                          <div>
-                            <div className="text-sm font-medium text-gray-900 dark:text-gray-100">
-                              {user.name || user.username}
-                            </div>
-                            <div className="text-sm text-gray-500 dark:text-gray-400">
-                              @{user.username}
-                            </div>
-                          </div>
-                        </Link>
-                      </div>
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      {user.role === "OWNER" && userRole !== "OWNER" ? (
-                        // Show read-only badge for OWNER role when non-owner is viewing
-                        <span
-                          className={`text-xs px-2 py-1 rounded-full font-semibold ${
-                            roleColors[user.role]
-                          }`}
-                        >
-                          Owner
-                        </span>
-                      ) : (
-                        <select
-                          value={user.role}
-                          onChange={(e) =>
-                            updateUserRole(user.id, e.target.value)
-                          }
-                          className={`text-xs px-2 py-1 rounded-full font-semibold dark:border-gray-600 ${
-                            roleColors[user.role]
-                          }`}
-                          disabled={
-                            user.role === "OWNER" && userRole !== "OWNER"
-                          }
-                        >
-                          {userRole === "OWNER" && (
-                            <option value="OWNER">Owner</option>
-                          )}
-                          <option value="SENIOR_DEVELOPER">
-                            Senior Developer
-                          </option>
-                          <option value="DEVELOPER">Developer</option>
-                          <option value="ADMIN">Admin</option>
-                          <option value="CERTIFIED_ARTIST">
-                            Certified Artist
-                          </option>
-                          <option value="ARTIST">Artist</option>
-                          <option value="PLUS">Plus</option>
-                          <option value="NORMAL">Normal</option>
-                        </select>
-                      )}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
-                      {user._count.wallpapers} wallpapers •{" "}
-                      {user._count.followers} followers
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
-                      {new Date(user.createdAt).toLocaleDateString()}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm">
+                              View Profile
+                            </Link>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+
+                <div className="divide-y divide-gray-100 dark:divide-gray-700 md:hidden">
+                  {users.map((user) => (
+                    <div key={user.id} className="flex flex-col gap-4 p-4">
                       <Link
                         href={`/profile/${user.username}`}
-                        className="text-green-600 hover:text-green-900"
+                        className="flex items-center gap-3"
                       >
-                        View Profile
+                        {user.avatar ? (
+                          <Image
+                            src={user.avatar}
+                            alt={user.username}
+                            width={48}
+                            height={48}
+                            className="rounded-full"
+                          />
+                        ) : (
+                          <div
+                            className="flex h-12 w-12 items-center justify-center rounded-full text-base font-semibold text-white"
+                            style={{
+                              backgroundColor: getAvatarColor(user.username),
+                            }}
+                          >
+                            {user.username[0].toUpperCase()}
+                          </div>
+                        )}
+                        <div>
+                          <p className="text-base font-semibold text-gray-900 dark:text-gray-100">
+                            {user.name || user.username}
+                          </p>
+                          <p className="text-sm text-gray-500 dark:text-gray-400">
+                            @{user.username}
+                          </p>
+                        </div>
                       </Link>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+
+                      <div className="flex flex-col gap-3 text-sm">
+                        <RoleControl
+                          user={user}
+                          className="w-full justify-center text-center"
+                        />
+                        <div className="flex flex-wrap gap-x-4 gap-y-2 text-gray-600 dark:text-gray-300">
+                          <span>{user._count.wallpapers} wallpapers</span>
+                          <span>{user._count.followers} followers</span>
+                        </div>
+                        <p className="text-xs text-gray-500 dark:text-gray-400">
+                          Joined {formatDate(user.createdAt)}
+                        </p>
+                      </div>
+
+                      <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
+                        <Link
+                          href={`mailto:${user.email}`}
+                          className="break-all text-gray-500 hover:text-gray-700 dark:text-gray-300 dark:hover:text-gray-100"
+                        >
+                          {user.email}
+                        </Link>
+                        <Link
+                          href={`/profile/${user.username}`}
+                          className="font-semibold text-green-600 hover:text-green-800 dark:text-green-400 dark:hover:text-green-200"
+                        >
+                          View Profile
+                        </Link>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </>
+            ) : (
+              <div className="py-8 text-center text-sm text-gray-500 dark:text-gray-400">
+                No users found
+              </div>
+            )}
           </div>
         )}
 
         {/* Wallpapers Tab */}
         {activeTab === "wallpapers" && (
-          <div className="bg-white dark:bg-gray-800 rounded-lg shadow overflow-hidden">
-            <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
-              <thead className="bg-gray-50 dark:bg-gray-700">
-                <tr>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
-                    Wallpaper
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
-                    Category
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
-                    Stats
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
-                    Uploaded
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
-                    Actions
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
-                {wallpapers?.map((wallpaper) => (
-                  <tr key={wallpaper.id}>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <div className="flex items-center space-x-3">
+          <div className="overflow-hidden rounded-2xl bg-white shadow dark:bg-gray-800">
+            {wallpapers?.length ? (
+              <>
+                <div className="hidden overflow-x-auto md:block">
+                  <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
+                    <thead className="bg-gray-50 dark:bg-gray-700">
+                      <tr>
+                        <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-300">
+                          Wallpaper
+                        </th>
+                        <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-300">
+                          Category
+                        </th>
+                        <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-300">
+                          Stats
+                        </th>
+                        <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-300">
+                          Uploaded
+                        </th>
+                        <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-300">
+                          Actions
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-gray-200 bg-white dark:divide-gray-700 dark:bg-gray-800">
+                      {wallpapers.map((wallpaper) => (
+                        <tr key={wallpaper.id}>
+                          <td className="px-6 py-4 whitespace-nowrap">
+                            <div className="flex items-center space-x-3">
+                              <Image
+                                src={wallpaper.imageUrl}
+                                alt={wallpaper.title}
+                                width={60}
+                                height={80}
+                                className="rounded object-cover"
+                              />
+                              <div>
+                                <div className="text-sm font-medium text-gray-900 dark:text-gray-100">
+                                  {wallpaper.title}
+                                </div>
+                                <div className="text-sm text-gray-500 dark:text-gray-400">
+                                  by @{wallpaper.user.username}
+                                </div>
+                              </div>
+                            </div>
+                          </td>
+                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+                            {wallpaper.category}
+                          </td>
+                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+                            {wallpaper.views} views • {wallpaper.downloads}{" "}
+                            downloads • {wallpaper._count.likes} likes
+                          </td>
+                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+                            {formatDate(wallpaper.createdAt)}
+                          </td>
+                          <td className="px-6 py-4 whitespace-nowrap text-sm space-x-3">
+                            <Link
+                              href={`/wallpaper/${wallpaper.id}`}
+                              className="text-green-600 hover:text-green-900 dark:text-green-400 dark:hover:text-green-300"
+                            >
+                              View
+                            </Link>
+                            <button
+                              onClick={() => deleteWallpaper(wallpaper.id)}
+                              className="text-red-600 hover:text-red-900 dark:text-red-400 dark:hover:text-red-300"
+                            >
+                              Delete
+                            </button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+
+                <div className="divide-y divide-gray-100 dark:divide-gray-700 md:hidden">
+                  {wallpapers.map((wallpaper) => (
+                    <div key={wallpaper.id} className="flex flex-col gap-4 p-4">
+                      <div className="flex items-start gap-4">
                         <Image
                           src={wallpaper.imageUrl}
                           alt={wallpaper.title}
-                          width={60}
-                          height={80}
-                          className="rounded object-cover"
+                          width={96}
+                          height={128}
+                          className="h-28 w-20 shrink-0 rounded object-cover"
                         />
-                        <div>
-                          <div className="text-sm font-medium text-gray-900 dark:text-gray-100">
+                        <div className="flex-1">
+                          <p className="text-base font-semibold text-gray-900 dark:text-gray-100">
                             {wallpaper.title}
-                          </div>
-                          <div className="text-sm text-gray-500 dark:text-gray-400">
+                          </p>
+                          <p className="text-sm text-gray-500 dark:text-gray-400">
                             by @{wallpaper.user.username}
-                          </div>
+                          </p>
+                          <p className="text-xs text-gray-500 dark:text-gray-400">
+                            {wallpaper.category} • Uploaded{" "}
+                            {formatDate(wallpaper.createdAt)}
+                          </p>
                         </div>
                       </div>
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
-                      {wallpaper.category}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
-                      {wallpaper.views} views • {wallpaper.downloads} downloads
-                      • {wallpaper._count.likes} likes
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
-                      {new Date(wallpaper.createdAt).toLocaleDateString()}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm space-x-3">
-                      <Link
-                        href={`/wallpaper/${wallpaper.id}`}
-                        className="text-green-600 dark:text-green-400 hover:text-green-900 dark:hover:text-green-300"
-                      >
-                        View
-                      </Link>
-                      <button
-                        onClick={() => deleteWallpaper(wallpaper.id)}
-                        className="text-red-600 dark:text-red-400 hover:text-red-900 dark:hover:text-red-300"
-                      >
-                        Delete
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+
+                      <div className="flex flex-wrap gap-x-4 gap-y-2 text-sm text-gray-600 dark:text-gray-300">
+                        <span>{wallpaper.views} views</span>
+                        <span>{wallpaper.downloads} downloads</span>
+                        <span>{wallpaper._count.likes} likes</span>
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-4 text-sm">
+                        <Link
+                          href={`/wallpaper/${wallpaper.id}`}
+                          className="font-semibold text-green-600 hover:text-green-800 dark:text-green-400 dark:hover:text-green-200"
+                        >
+                          View
+                        </Link>
+                        <button
+                          onClick={() => deleteWallpaper(wallpaper.id)}
+                          className="font-semibold text-red-600 hover:text-red-800 dark:text-red-400 dark:hover:text-red-200"
+                        >
+                          Delete
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </>
+            ) : (
+              <div className="py-8 text-center text-sm text-gray-500 dark:text-gray-400">
+                No wallpapers found
+              </div>
+            )}
           </div>
         )}
 
         {/* Reports Tab */}
         {activeTab === "reports" && (
-          <div className="bg-white dark:bg-gray-800 rounded-lg shadow overflow-hidden">
-            <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
-              <thead className="bg-gray-50 dark:bg-gray-700">
-                <tr>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
-                    Wallpaper
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
-                    Reason
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
-                    Reporter
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
-                    Status
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
-                    Date
-                  </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
-                    Actions
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
-                {reports?.map((report) => (
-                  <tr key={report.id}>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <div className="flex items-center space-x-3">
+          <div className="overflow-hidden rounded-2xl bg-white shadow dark:bg-gray-800">
+            {reports?.length ? (
+              <>
+                <div className="hidden overflow-x-auto md:block">
+                  <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
+                    <thead className="bg-gray-50 dark:bg-gray-700">
+                      <tr>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                          Wallpaper
+                        </th>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                          Reason
+                        </th>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                          Reporter
+                        </th>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                          Status
+                        </th>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                          Date
+                        </th>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
+                          Actions
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody className="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
+                      {reports.map((report) => (
+                        <tr key={report.id}>
+                          <td className="px-6 py-4 whitespace-nowrap">
+                            <div className="flex items-center space-x-3">
+                              <div className="relative">
+                                <Image
+                                  src={report.wallpaper.imageUrl}
+                                  alt={report.wallpaper.title}
+                                  width={60}
+                                  height={80}
+                                  className="rounded object-cover"
+                                />
+                                {/* Status Indicator Overlay */}
+                                {(report.status === "PENDING" ||
+                                  report.status === "REVIEWING") && (
+                                  <div className="absolute inset-0 bg-black/50 rounded flex items-center justify-center">
+                                    {report.status === "PENDING" && (
+                                      <ClockIcon
+                                        className="w-6 h-6 text-yellow-400"
+                                        title="Pending Review"
+                                      />
+                                    )}
+                                    {report.status === "REVIEWING" && (
+                                      <div className="flex flex-col items-center">
+                                        <ClockIcon
+                                          className="w-6 h-6 text-blue-400 animate-pulse"
+                                          title="Under Review"
+                                        />
+                                      </div>
+                                    )}
+                                  </div>
+                                )}
+                              </div>
+                              <div>
+                                <div className="text-sm font-medium text-gray-900 dark:text-gray-100">
+                                  {report.wallpaper.title}
+                                </div>
+                                <div className="text-sm text-gray-500 dark:text-gray-400">
+                                  by @{report.wallpaper.user.username}
+                                </div>
+                              </div>
+                            </div>
+                          </td>
+                          <td className="px-6 py-4">
+                            <div className="text-sm text-gray-900 dark:text-gray-100">
+                              {report.reason.replace(/_/g, " ")}
+                            </div>
+                            {report.description && (
+                              <div className="text-sm text-gray-500 dark:text-gray-400 mt-1">
+                                {report.description}
+                              </div>
+                            )}
+                          </td>
+                          <td className="px-6 py-4 whitespace-nowrap">
+                            <div className="text-sm text-gray-900 dark:text-gray-100">
+                              @{report.user.username}
+                            </div>
+                          </td>
+                          <td className="px-6 py-4 whitespace-nowrap">
+                            <span
+                              className={getReportStatusClasses(report.status)}
+                            >
+                              {report.status}
+                            </span>
+                          </td>
+                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
+                            {formatDate(report.createdAt)}
+                          </td>
+                          <td className="px-6 py-4 whitespace-nowrap text-sm">
+                            <div className="flex items-center space-x-2">
+                              <Link
+                                href={`/wallpaper/${report.wallpaper.id}`}
+                                target="_blank"
+                                className="font-medium text-green-600 hover:text-green-900 dark:text-green-400 dark:hover:text-green-300"
+                              >
+                                View
+                              </Link>
+                              <ReportActionMenu report={report} />
+                            </div>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+
+                <div className="divide-y divide-gray-100 dark:divide-gray-700 md:hidden">
+                  {reports.map((report) => (
+                    <div key={report.id} className="flex flex-col gap-4 p-4">
+                      <div className="flex items-start gap-4">
                         <div className="relative">
                           <Image
                             src={report.wallpaper.imageUrl}
                             alt={report.wallpaper.title}
-                            width={60}
-                            height={80}
-                            className="rounded object-cover"
+                            width={96}
+                            height={128}
+                            className="h-28 w-20 rounded object-cover"
                           />
-                          {/* Status Indicator Overlay */}
                           {(report.status === "PENDING" ||
                             report.status === "REVIEWING") && (
-                            <div className="absolute inset-0 bg-black/50 rounded flex items-center justify-center">
-                              {report.status === "PENDING" && (
+                            <div className="absolute inset-0 flex items-center justify-center rounded bg-black/50">
+                              {report.status === "PENDING" ? (
                                 <ClockIcon
-                                  className="w-6 h-6 text-yellow-400"
+                                  className="h-5 w-5 text-yellow-400"
                                   title="Pending Review"
                                 />
-                              )}
-                              {report.status === "REVIEWING" && (
-                                <div className="flex flex-col items-center">
-                                  <ClockIcon
-                                    className="w-6 h-6 text-blue-400 animate-pulse"
-                                    title="Under Review"
-                                  />
-                                </div>
+                              ) : (
+                                <ClockIcon
+                                  className="h-5 w-5 animate-pulse text-blue-400"
+                                  title="Under Review"
+                                />
                               )}
                             </div>
                           )}
                         </div>
-                        <div>
-                          <div className="text-sm font-medium text-gray-900 dark:text-gray-100">
+                        <div className="flex-1 space-y-1">
+                          <p className="text-base font-semibold text-gray-900 dark:text-gray-100">
                             {report.wallpaper.title}
-                          </div>
-                          <div className="text-sm text-gray-500 dark:text-gray-400">
+                          </p>
+                          <p className="text-sm text-gray-500 dark:text-gray-400">
                             by @{report.wallpaper.user.username}
-                          </div>
+                          </p>
+                          <p className="text-xs text-gray-500 dark:text-gray-400">
+                            Reporter: @{report.user.username}
+                          </p>
                         </div>
+                        <span className={getReportStatusClasses(report.status)}>
+                          {report.status}
+                        </span>
                       </div>
-                    </td>
-                    <td className="px-6 py-4">
+
                       <div className="text-sm text-gray-900 dark:text-gray-100">
-                        {report.reason.replace(/_/g, " ")}
+                        Reason: {report.reason.replace(/_/g, " ")}
+                        {report.description && (
+                          <p className="mt-1 text-gray-500 dark:text-gray-400">
+                            {report.description}
+                          </p>
+                        )}
                       </div>
-                      {report.description && (
-                        <div className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-                          {report.description}
-                        </div>
-                      )}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <div className="text-sm text-gray-900 dark:text-gray-100">
-                        @{report.user.username}
-                      </div>
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <span
-                        className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${
-                          report.status === "PENDING"
-                            ? "bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-400"
-                            : report.status === "REVIEWING"
-                              ? "bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-400"
-                              : report.status === "RESOLVED"
-                                ? "bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-400"
-                                : "bg-gray-100 dark:bg-gray-700 text-gray-800 dark:text-gray-300"
-                        }`}
-                      >
-                        {report.status}
-                      </span>
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">
-                      {new Date(report.createdAt).toLocaleDateString()}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm">
-                      <div className="flex items-center space-x-2">
+
+                      <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-gray-500 dark:text-gray-400">
+                        <span>Submitted {formatDate(report.createdAt)}</span>
                         <Link
                           href={`/wallpaper/${report.wallpaper.id}`}
                           target="_blank"
-                          className="text-green-600 dark:text-green-400 hover:text-green-900 dark:hover:text-green-300 font-medium"
+                          className="font-semibold text-green-600 hover:text-green-800 dark:text-green-400 dark:hover:text-green-200"
                         >
-                          View
+                          View Wallpaper
                         </Link>
-
-                        {/* Actions Dropdown */}
-                        {(report.status === "PENDING" ||
-                          report.status === "REVIEWING") && (
-                          <DropdownMenu>
-                            <DropdownMenuTrigger className="p-1 hover:bg-gray-100 dark:hover:bg-gray-700 rounded transition-colors">
-                              <EllipsisVerticalIcon className="w-5 h-5 text-gray-600 dark:text-gray-400" />
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent className="dark:bg-gray-800 dark:border-gray-700">
-                              <DropdownMenuLabel className="dark:text-gray-300">
-                                Actions
-                              </DropdownMenuLabel>
-                              <DropdownMenuSeparator className="dark:bg-gray-700" />
-
-                              {report.status === "PENDING" && (
-                                <DropdownMenuItem
-                                  onClick={() =>
-                                    updateReportStatus(report.id, "REVIEWING")
-                                  }
-                                  className="cursor-pointer dark:text-gray-300 dark:hover:bg-gray-700 dark:focus:bg-gray-700"
-                                >
-                                  <ClockIcon className="w-4 h-4 mr-2 text-blue-500" />
-                                  Start Review
-                                </DropdownMenuItem>
-                              )}
-
-                              <DropdownMenuItem
-                                onClick={() =>
-                                  updateReportStatus(report.id, "RESOLVED")
-                                }
-                                className="cursor-pointer dark:text-gray-300 dark:hover:bg-gray-700 dark:focus:bg-gray-700"
-                              >
-                                <ShieldCheckIcon className="w-4 h-4 mr-2 text-green-500" />
-                                Mark as Resolved
-                              </DropdownMenuItem>
-
-                              <DropdownMenuItem
-                                onClick={() =>
-                                  updateReportStatus(report.id, "DISMISSED")
-                                }
-                                className="cursor-pointer dark:text-gray-300 dark:hover:bg-gray-700 dark:focus:bg-gray-700"
-                              >
-                                <svg
-                                  className="w-4 h-4 mr-2 text-gray-500"
-                                  fill="none"
-                                  viewBox="0 0 24 24"
-                                  stroke="currentColor"
-                                >
-                                  <path
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                    strokeWidth={2}
-                                    d="M6 18L18 6M6 6l12 12"
-                                  />
-                                </svg>
-                                Dismiss
-                              </DropdownMenuItem>
-
-                              <DropdownMenuSeparator className="dark:bg-gray-700" />
-
-                              <DropdownMenuItem
-                                onClick={() =>
-                                  deleteReportedWallpaper(
-                                    report.wallpaper.id,
-                                    report.wallpaper.title,
-                                  )
-                                }
-                                className="cursor-pointer text-red-600 dark:text-red-400 dark:hover:bg-gray-700 dark:focus:bg-gray-700 focus:text-red-600 dark:focus:text-red-400"
-                              >
-                                <TrashIcon className="w-4 h-4 mr-2" />
-                                Delete Wallpaper
-                              </DropdownMenuItem>
-                            </DropdownMenuContent>
-                          </DropdownMenu>
-                        )}
                       </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-            {reports?.length === 0 && (
-              <div className="text-center py-12">
-                <p className="text-gray-500 dark:text-gray-400">
-                  No reports found
-                </p>
+
+                      <div className="flex flex-wrap items-center gap-3 text-sm">
+                        <ReportActionMenu report={report} />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </>
+            ) : (
+              <div className="py-8 text-center text-sm text-gray-500 dark:text-gray-400">
+                No reports found
               </div>
             )}
           </div>

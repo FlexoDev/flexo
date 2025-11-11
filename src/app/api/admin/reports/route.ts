@@ -12,7 +12,7 @@ export async function GET(request: NextRequest) {
   try {
     // If API key is valid, check for session OR just allow API key access
     const session = await auth();
-    
+
     // If there's a session, verify the role
     if (session?.user) {
       const allowedRoles = ["OWNER", "ADMIN", "SENIOR_DEVELOPER", "DEVELOPER"];
@@ -66,7 +66,7 @@ export async function GET(request: NextRequest) {
     console.error("Error fetching reports:", error);
     return NextResponse.json(
       { error: "Failed to fetch reports" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }
@@ -80,7 +80,7 @@ export async function PATCH(request: NextRequest) {
   try {
     // If API key is valid, check for session OR just allow API key access
     const session = await auth();
-    
+
     // If there's a session, verify the role
     if (session?.user) {
       const allowedRoles = ["OWNER", "ADMIN", "SENIOR_DEVELOPER", "DEVELOPER"];
@@ -96,7 +96,7 @@ export async function PATCH(request: NextRequest) {
     if (!reportId || !status) {
       return NextResponse.json(
         { error: "Missing required fields" },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -132,7 +132,7 @@ export async function PATCH(request: NextRequest) {
     console.error("Error updating report:", error);
     return NextResponse.json(
       { error: "Failed to update report" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

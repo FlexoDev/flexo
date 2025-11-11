@@ -56,7 +56,7 @@ export default function RegisterPage() {
         if (data.requiresVerification) {
           // Email verification enabled: redirect to verify page with password for auto-login
           router.push(
-            `/verify-email?email=${encodeURIComponent(normalizedEmail)}&password=${encodeURIComponent(formData.password)}`
+            `/verify-email?email=${encodeURIComponent(normalizedEmail)}&password=${encodeURIComponent(formData.password)}`,
           );
         } else {
           // No email verification: auto-login and redirect to explore
@@ -71,7 +71,7 @@ export default function RegisterPage() {
             router.refresh();
           } else {
             setError(
-              "Registration successful but login failed. Please try logging in manually."
+              "Registration successful but login failed. Please try logging in manually.",
             );
           }
         }

@@ -48,7 +48,7 @@ export default function LoginPage() {
             const pendingUser = JSON.parse(pendingUserJson);
             if (pendingUser.email === normalizedEmail) {
               setError(
-                "Please verify your email before logging in. Check your inbox for the verification code."
+                "Please verify your email before logging in. Check your inbox for the verification code.",
               );
               return;
             }

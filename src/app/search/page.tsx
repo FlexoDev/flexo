@@ -182,7 +182,7 @@ function SearchPageContent() {
         return [...results].sort((a, b) => b._count.likes - a._count.likes);
       case "downloads":
         return [...results].sort(
-          (a, b) => b._count.downloadRecords - a._count.downloadRecords
+          (a, b) => b._count.downloadRecords - a._count.downloadRecords,
         );
       case "recent":
       default:
@@ -198,7 +198,7 @@ function SearchPageContent() {
           headers: {
             "x-api-key": process.env.NEXT_PUBLIC_API_MASTER_KEY || "",
           },
-        }
+        },
       );
       const data = await res.json();
       setTags(data.tags || []);
@@ -296,7 +296,7 @@ function SearchPageContent() {
               <Button
                 onClick={() => router.push("/search")}
                 variant="outline"
-                className="gap-2"
+                className="gap-2 dark:border-gray-700"
               >
                 <XMarkIcon className="w-4 h-4" />
                 Clear tag and search again
@@ -372,7 +372,13 @@ function SearchPageContent() {
                 <Command className="absolute z-50 w-full mt-2 rounded-xl border-2 border-green-500 dark:border-green-600 shadow-2xl bg-white dark:bg-gray-800 overflow-hidden animate-slide-down">
                   <CommandList className="max-h-80">
                     <CommandEmpty className="py-6 text-center text-gray-500">
-                      No tags found.
+                      {tagQuery ? (
+                        <span>
+                          No tags found for <span className="text-gray-900 dark:text-gray-100">#{tagQuery}</span>
+                        </span>
+                      ) : (
+                        "No tags found."
+                      )}
                     </CommandEmpty>
                     <CommandGroup
                       heading="Available Tags"
@@ -431,7 +437,7 @@ function SearchPageContent() {
 
               <div className="flex flex-wrap gap-3 w-full sm:w-auto">
                 <Select value={category} onValueChange={setCategory}>
-                  <SelectTrigger className="w-full sm:w-[180px]">
+                  <SelectTrigger className="w-full sm:w-[180px] dark:border-gray-700">
                     <SelectValue placeholder="Category" />
                   </SelectTrigger>
                   <SelectContent>
@@ -447,7 +453,7 @@ function SearchPageContent() {
                 </Select>
 
                 <Select value={sortBy} onValueChange={setSortBy}>
-                  <SelectTrigger className="w-full sm:w-[180px]">
+                  <SelectTrigger className="w-full sm:w-[180px] dark:border-gray-700">
                     <SelectValue placeholder="Sort by" />
                   </SelectTrigger>
                   <SelectContent>
@@ -556,7 +562,7 @@ function SearchPageContent() {
                       key={tag.tag}
                       onClick={() =>
                         router.push(
-                          `/search?tag=${encodeURIComponent(tag.tag)}`
+                          `/search?tag=${encodeURIComponent(tag.tag)}`,
                         )
                       }
                       className="group inline-flex items-center gap-2 px-4 py-2 bg-green-50 dark:bg-green-900/20 hover:bg-green-100 dark:hover:bg-green-900/30 text-green-700 dark:text-green-300 rounded-full transition-colors border border-green-200 dark:border-green-800"
