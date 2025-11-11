@@ -182,7 +182,7 @@ export default function AdminPanel() {
     try {
       const res = await fetch("/api/admin/stats", {
         headers: {
-          "x-api-key": "flexo_master_key_2025_all_access_secure_random_string",
+          "x-api-key": process.env.NEXT_PUBLIC_API_MASTER_KEY || "",
         },
       });
       const data = await res.json();
@@ -196,7 +196,7 @@ export default function AdminPanel() {
     try {
       const res = await fetch("/api/admin/users", {
         headers: {
-          "x-api-key": "flexo_master_key_2025_all_access_secure_random_string",
+          "x-api-key": process.env.NEXT_PUBLIC_API_MASTER_KEY || "",
         },
       });
       const data = await res.json();
@@ -210,7 +210,7 @@ export default function AdminPanel() {
     try {
       const res = await fetch("/api/admin/wallpapers", {
         headers: {
-          "x-api-key": "flexo_master_key_2025_all_access_secure_random_string",
+          "x-api-key": process.env.NEXT_PUBLIC_API_MASTER_KEY || "",
         },
       });
       const data = await res.json();
@@ -224,7 +224,7 @@ export default function AdminPanel() {
     try {
       const res = await fetch("/api/admin/reports", {
         headers: {
-          "x-api-key": "flexo_master_key_2025_all_access_secure_random_string",
+          "x-api-key": process.env.NEXT_PUBLIC_API_MASTER_KEY || "",
         },
       });
       const data = await res.json();
@@ -244,7 +244,7 @@ export default function AdminPanel() {
         method: "PATCH",
         headers: {
           "Content-Type": "application/json",
-          "x-api-key": "flexo_master_key_2025_all_access_secure_random_string",
+          "x-api-key": process.env.NEXT_PUBLIC_API_MASTER_KEY || "",
         },
         body: JSON.stringify({ reportId, status, adminNotes }),
       });
@@ -260,7 +260,7 @@ export default function AdminPanel() {
         method: "PATCH",
         headers: {
           "Content-Type": "application/json",
-          "x-api-key": "flexo_master_key_2025_all_access_secure_random_string",
+          "x-api-key": process.env.NEXT_PUBLIC_API_MASTER_KEY || "",
         },
         body: JSON.stringify({ role: newRole }),
       });

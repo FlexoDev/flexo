@@ -46,7 +46,7 @@ export default function Home() {
     // Fetch recent wallpapers with master key
     fetch("/api/wallpapers?limit=8", {
       headers: {
-        "x-api-key": process.env.API_MASTER_KEY || "",
+        "x-api-key": process.env.NEXT_PUBLIC_API_MASTER_KEY || "",
       },
     })
       .then((res) => res.json())
@@ -62,7 +62,7 @@ export default function Home() {
     // Fetch public stats with master key
     fetch("/api/stats", {
       headers: {
-        "x-api-key": "flexo_master_key_2025_all_access_secure_random_string",
+        "x-api-key": process.env.NEXT_PUBLIC_API_MASTER_KEY || "",
       },
     })
       .then((res) => res.json())
