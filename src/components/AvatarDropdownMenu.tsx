@@ -8,7 +8,6 @@ import {
   LogOutIcon,
   UploadIcon,
   ShieldCheckIcon,
-  Loader2Icon,
   SunIcon,
   MoonIcon,
   MonitorIcon,
@@ -29,6 +28,7 @@ import {
   DropdownMenuSubContent,
 } from "./ui/dropdown-menu";
 import { useTheme } from "./ThemeProvider";
+import { Skeleton } from "./ui/skeleton";
 
 interface UserInfo {
   id: string;
@@ -69,7 +69,7 @@ export default function AvatarDropdownMenu() {
     return (
       <Avatar className="cursor-pointer">
         <AvatarFallback>
-          <Loader2Icon className="w-4 h-4 animate-spin" />
+          <Skeleton key="avatar-skeleton" className="w-4 h-4 rounded-full" />
         </AvatarFallback>
       </Avatar>
     );

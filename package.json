@@ -37,6 +37,7 @@
     "dotenv": "^17.2.3",
     "exifreader": "^4.32.0",
     "fs": "^0.0.1-security",
+    "input-otp": "^1.4.2",
     "lucide-react": "^0.553.0",
     "next": "16.0.1",
     "next-auth": "^5.0.0-beta.30",

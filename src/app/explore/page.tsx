@@ -62,6 +62,7 @@ const categories = [
 export default function ExplorePage() {
   const [wallpapers, setWallpapers] = useState<Wallpaper[]>([]);
   const [loading, setLoading] = useState(true);
+  const [isTransitioning, setIsTransitioning] = useState(false);
   const [gridSize, setGridSize] = useState(4);
   const [showGridMenu, setShowGridMenu] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
@@ -79,7 +80,7 @@ export default function ExplorePage() {
 
   useEffect(() => {
     const fetchWallpapers = () => {
-      setLoading(true);
+      setIsTransitioning(true);
       const params = new URLSearchParams();
 
       if (selectedCategory !== "All") {
@@ -97,12 +98,17 @@ export default function ExplorePage() {
       })
         .then((res) => res.json())
         .then((data) => {
-          setWallpapers(data.wallpapers);
-          setLoading(false);
+          // Small delay to show transition
+          setTimeout(() => {
+            setWallpapers(data.wallpapers);
+            setLoading(false);
+            setIsTransitioning(false);
+          }, 150);
         })
         .catch((err) => {
           console.error("Error fetching wallpapers:", err);
           setLoading(false);
+          setIsTransitioning(false);
         });
     };
 
@@ -240,9 +246,9 @@ export default function ExplorePage() {
               <button
                 key={category}
                 onClick={() => setSelectedCategory(category)}
-                className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+                className={`px-4 py-2 rounded-lg text-sm font-medium transition-all duration-300 transform hover:scale-105 ${
                   selectedCategory === category
-                    ? "bg-green-600 text-white"
+                    ? "bg-green-600 text-white shadow-lg shadow-green-500/50"
                     : "bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 border border-gray-200 dark:border-gray-700"
                 }`}
               >
@@ -253,7 +259,11 @@ export default function ExplorePage() {
         </div>
 
         {wallpapers.length > 0 ? (
-          <div className={`grid ${currentGrid?.class} gap-6`}>
+          <div 
+            className={`grid ${currentGrid?.class} gap-6 transition-opacity duration-300 ${
+              isTransitioning ? 'opacity-0' : 'opacity-100'
+            }`}
+          >
             {wallpapers.map((wallpaper, index) => (
               <WallpaperCard
                 key={wallpaper.id}
@@ -263,7 +273,9 @@ export default function ExplorePage() {
             ))}
           </div>
         ) : (
-          <div className="text-center py-12 bg-white dark:bg-gray-800 rounded-lg shadow">
+          <div className={`text-center py-12 bg-white dark:bg-gray-800 rounded-lg shadow transition-opacity duration-300 ${
+            isTransitioning ? 'opacity-0' : 'opacity-100'
+          }`}>
             <p className="text-gray-500 dark:text-gray-400 text-lg">
               No wallpapers found
             </p>

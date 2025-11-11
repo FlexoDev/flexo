@@ -8,33 +8,30 @@ import {
 
 export async function POST(request: NextRequest) {
   try {
-    const { email, username } = await request.json();
+    const { email } = await request.json();
 
-    if (!email || !username) {
+    if (!email) {
       return NextResponse.json(
-        { error: "Email and username are required" },
+        { error: "Email is required" },
         { status: 400 },
       );
     }
 
-    // Check if user already exists in database (and is already verified)
-    const existingUser = await prisma.user.findUnique({
+    // Find user with this email
+    const user = await prisma.user.findUnique({
       where: { email },
     });
 
-    if (existingUser && existingUser.emailVerified) {
+    if (!user) {
       return NextResponse.json(
-        { error: "Email already verified" },
-        { status: 400 },
+        { error: "User not found. Please register again." },
+        { status: 404 },
       );
     }
 
-    if (existingUser && !existingUser.emailVerified) {
+    if (user.emailVerified) {
       return NextResponse.json(
-        {
-          error:
-            "User exists but not verified. This shouldn't happen in the new flow.",
-        },
+        { error: "Email already verified. Please login." },
         { status: 400 },
       );
     }
@@ -43,14 +40,20 @@ export async function POST(request: NextRequest) {
     const verificationToken = generateVerificationToken();
     const verificationExpiry = getVerificationExpiry();
 
-    // Send verification email
-    await sendVerificationEmail(email, verificationToken, username);
+    // Update user with new token
+    await prisma.user.update({
+      where: { id: user.id },
+      data: {
+        verificationToken,
+        verificationExpiry,
+      },
+    });
 
-    // Return new token data so client can update localStorage
+    // Send verification email
+    await sendVerificationEmail(email, verificationToken, user.username);
+
     return NextResponse.json({
       message: "Verification email sent successfully",
-      newToken: verificationToken,
-      newExpiry: verificationExpiry.toISOString(),
     });
   } catch (error) {
     console.error("Resend verification error:", error);

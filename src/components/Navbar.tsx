@@ -62,8 +62,56 @@ export default function Navbar() {
           </div>
 
           <div className="flex items-center space-x-4">
-            <div className="hidden md:block">
-              {/* Theme Selector Dropdown */}
+            {session ? (
+              <div className="hidden md:block">
+                {/* Theme Selector Dropdown */}
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <button
+                      className="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+                      aria-label="Select theme"
+                    >
+                      {!mounted ? (
+                        // During SSR and before hydration, always show system icon to avoid mismatch
+                        <ComputerDesktopIcon className="w-5 h-5 text-gray-700 dark:text-gray-300" />
+                      ) : theme === "system" ? (
+                        <ComputerDesktopIcon className="w-5 h-5 text-gray-700 dark:text-gray-300" />
+                      ) : theme === "dark" ? (
+                        <MoonIcon className="w-5 h-5 text-gray-700 dark:text-gray-300" />
+                      ) : (
+                        <SunIcon className="w-5 h-5 text-gray-700 dark:text-gray-300" />
+                      )}
+                    </button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent
+                    align="end"
+                    className="w-40 bg-white dark:bg-gray-800 text-black dark:text-white dark:border-gray-700"
+                  >
+                    <DropdownMenuItem
+                      onClick={() => setTheme("light")}
+                      className="cursor-pointer focus:bg-gray-100 dark:focus:bg-gray-700 dark:focus:text-white"
+                    >
+                      <SunIcon className="w-4 h-4 mr-2 text-gray-700 dark:text-gray-300" />
+                      <span>Light</span>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                      onClick={() => setTheme("dark")}
+                      className="cursor-pointer focus:bg-gray-100 dark:focus:bg-gray-700 dark:focus:text-white"
+                    >
+                      <MoonIcon className="w-4 h-4 mr-2 text-gray-700 dark:text-gray-300" />
+                      <span>Dark</span>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                      onClick={() => setTheme("system")}
+                      className="cursor-pointer focus:bg-gray-100 dark:focus:bg-gray-700 dark:focus:text-white"
+                    >
+                      <ComputerDesktopIcon className="w-4 h-4 mr-2 text-gray-700 dark:text-gray-300" />
+                      <span>System</span>
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </div>
+            ) : (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <button
@@ -109,7 +157,7 @@ export default function Navbar() {
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
-            </div>
+            )}
 
             {session ? (
               <>

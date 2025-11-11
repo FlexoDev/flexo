@@ -29,7 +29,7 @@ export default function Footer() {
             </p>
             <div className="mt-4 flex gap-4">
               <a
-                href="https://discord.gg/flexo"
+                href="https://discord.gg/PWsPstaWBV"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-gray-300 hover:text-green-400 transition-colors"

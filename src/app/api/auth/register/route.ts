@@ -54,11 +54,25 @@ export async function POST(request: NextRequest) {
       process.env.EMAIL_VERIFICATION_ENABLED === "true";
 
     if (emailVerificationEnabled) {
-      // Email verification flow: store in localStorage
+      // Email verification flow: create user with emailVerified=false
       const verificationToken = generateVerificationToken();
       const verificationExpiry = getVerificationExpiry();
 
-      // Send verification email (but don't create user yet - will be stored in localStorage)
+      // Create user in database with unverified status
+      const user = await prisma.user.create({
+        data: {
+          email,
+          username,
+          password: hashedPassword,
+          name,
+          role: "NORMAL",
+          emailVerified: false,
+          verificationToken,
+          verificationExpiry,
+        },
+      });
+
+      // Send verification email
       await sendVerificationEmail(email, verificationToken, username);
 
       return NextResponse.json(
@@ -66,15 +80,7 @@ export async function POST(request: NextRequest) {
           message:
             "Registration successful! Please check your email to verify your account.",
           requiresVerification: true,
-          pendingUser: {
-            email,
-            username,
-            password: hashedPassword,
-            plainPassword: password, // Store plain password for auto-login after verification
-            name,
-            verificationToken,
-            verificationExpiry: verificationExpiry.toISOString(),
-          },
+          email: user.email,
         },
         { status: 201 },
       );

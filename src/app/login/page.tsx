@@ -16,12 +16,14 @@ export default function LoginPage() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [turnstileToken, setTurnstileToken] = useState("");
+  const [turnstileError, setTurnstileError] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
 
-    if (!turnstileToken) {
+    // Allow submission if turnstile has an error (maintenance/service issue)
+    if (!turnstileToken && !turnstileError) {
       setError("Please complete the verification");
       return;
     }
@@ -132,23 +134,37 @@ export default function LoginPage() {
             </div>
           </div>
 
-          {/* Turnstile Widget --- Figure out new placement */}
-          <div className="flex justify-center">
+          {/* Turnstile Widget */}
+          <div className="flex flex-col items-center gap-2">
             <Turnstile
               siteKey={
                 process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ||
                 "1x00000000000000000000AA"
               }
-              onSuccess={(token: string) => setTurnstileToken(token)}
-              onError={() => setTurnstileToken("")}
-              onExpire={() => setTurnstileToken("")}
+              onSuccess={(token: string) => {
+                setTurnstileToken(token);
+                setTurnstileError(false);
+              }}
+              onError={() => {
+                setTurnstileToken("");
+                setTurnstileError(true);
+              }}
+              onExpire={() => {
+                setTurnstileToken("");
+                setTurnstileError(false);
+              }}
             />
+            {turnstileError && (
+              <p className="text-xs text-yellow-600 dark:text-yellow-400">
+                Verification service unavailable. You may proceed without it.
+              </p>
+            )}
           </div>
 
           <div>
             <button
               type="submit"
-              disabled={loading || !turnstileToken}
+              disabled={loading || (!turnstileToken && !turnstileError)}
               className="group relative w-full flex justify-center items-center gap-2 py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-green-600 dark:bg-green-700 hover:bg-green-700 dark:hover:bg-green-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 dark:focus:ring-green-400 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {loading && <Spinner className="size-4" />}
