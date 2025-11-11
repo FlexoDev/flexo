@@ -25,35 +25,35 @@ export const metadata: Metadata = {
     { name: "Killer88967", url: "https://killerportfolio.vercel.app" },
     { name: "Cooper", url: "https://cooper55555.github.io/Cooper" },
   ],
-  // 🖼️ Open Graph (Discord, Facebook, etc.)
-  openGraph: {
-    title: "FLEXO – Share Stunning Wallpapers",
-    description:
-      "Upload, download, and explore high-quality wallpapers from the FLEXO community.",
-    url: "https://flexo-neon.vercel.app",
-    siteName: "FLEXO",
-    images: [
-      {
-        url: "/FLEXO_logo.png",
-        width: 1200,
-        height: 630,
-        alt: "FLEXO wallpaper showcase",
-      },
-    ],
-    locale: "en_US",
-    alternateLocale: "nl-NL",
-    type: "website",
-    emails: ["flexodevs@gmail.com"],
-  },
-  // 🐦 Twitter card (for Twitter/X embeds)
-  twitter: {
-    card: "summary_large_image",
-    title: "FLEXO – Share Stunning Wallpapers",
-    description:
-      "Upload, download, and explore high-quality wallpapers from the FLEXO community.",
-    creator: "@Killer88967", // optional, your Twitter handle
-    images: ["/FLEXO_logo.png"],
-  },
+  // // 🖼️ Open Graph (Discord, Facebook, etc.)
+  // openGraph: {
+  //   title: "FLEXO – Share Stunning Wallpapers",
+  //   description:
+  //     "Upload, download, and explore high-quality wallpapers from the FLEXO community.",
+  //   url: "https://flexo-neon.vercel.app",
+  //   siteName: "FLEXO",
+  //   images: [
+  //     {
+  //       url: "/FLEXO_logo.png",
+  //       width: 1200,
+  //       height: 630,
+  //       alt: "FLEXO wallpaper showcase",
+  //     },
+  //   ],
+  //   locale: "en_US",
+  //   alternateLocale: "nl-NL",
+  //   type: "website",
+  //   emails: ["flexodevs@gmail.com"],
+  // },
+  // // 🐦 Twitter card (for Twitter/X embeds)
+  // twitter: {
+  //   card: "summary_large_image",
+  //   title: "FLEXO – Share Stunning Wallpapers",
+  //   description:
+  //     "Upload, download, and explore high-quality wallpapers from the FLEXO community.",
+  //   creator: "@Killer88967", // optional, your Twitter handle
+  //   images: ["/FLEXO_logo.png"],
+  // },
   // 🧠 Optional additional metadata
   keywords: [
     "wallpapers",
