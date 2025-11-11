@@ -10,7 +10,7 @@ import {
 } from "@/lib/email";
 
 const registerSchema = z.object({
-  email: z.string().email(),
+  email: z.email(),
   username: z.string().min(3).max(20),
   password: z.string().min(6),
   name: z.string().optional(),

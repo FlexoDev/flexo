@@ -13,6 +13,7 @@ const signInSchema = z.object({
 
 export const { handlers, signIn, signOut, auth } = NextAuth({
   secret: process.env.NEXTAUTH_SECRET,
+  trustHost: true, // This allows NextAuth to work with proxies and dynamic URLs
   session: {
     strategy: "jwt",
     maxAge: 30 * 24 * 60 * 60, // 30 days

@@ -174,7 +174,7 @@ export default function Navbar() {
                 )}
                 <button
                   onClick={() => {
-                    void signOut({ redirectTo: "/" });
+                    void signOut({ callbackUrl: "/" });
                   }}
                   className="text-gray-900 dark:text-gray-100 hover:text-green-600 dark:hover:text-green-400 px-3 py-2 text-sm font-medium"
                 >
