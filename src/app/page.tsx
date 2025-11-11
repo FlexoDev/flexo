@@ -43,8 +43,12 @@ export default function Home() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // Fetch recent wallpapers via public proxy
-    fetch("/api/public/wallpapers?limit=8")
+    // Fetch recent wallpapers with master key
+    fetch("/api/wallpapers?limit=8", {
+      headers: {
+        "x-api-key": process.env.API_MASTER_KEY || "",
+      },
+    })
       .then((res) => res.json())
       .then((data) => {
         setWallpapers(data.wallpapers);
@@ -55,8 +59,12 @@ export default function Home() {
         setLoading(false);
       });
 
-    // Fetch public stats via proxy
-    fetch("/api/public/stats")
+    // Fetch public stats with master key
+    fetch("/api/stats", {
+      headers: {
+        "x-api-key": "flexo_master_key_2025_all_access_secure_random_string",
+      },
+    })
       .then((res) => res.json())
       .then((data) =>
         setStats({

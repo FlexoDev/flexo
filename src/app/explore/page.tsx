@@ -90,7 +90,11 @@ export default function ExplorePage() {
         params.append("search", debouncedSearchQuery);
       }
 
-      fetch(`/api/public/wallpapers?${params.toString()}`)
+      fetch(`/api/wallpapers?${params.toString()}`, {
+        headers: {
+          "x-api-key": "flexo_master_key_2025_all_access_secure_random_string",
+        },
+      })
         .then((res) => res.json())
         .then((data) => {
           setWallpapers(data.wallpapers);
