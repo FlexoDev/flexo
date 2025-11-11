@@ -108,13 +108,13 @@ export default function RegisterPage() {
           <div className="rounded-md shadow-sm space-y-px">
             <div>
               <label htmlFor="name" className="sr-only">
-                Full Name
+                Display Name
               </label>
               <input
                 id="name"
                 name="name"
                 type="text"
-                autoComplete="name"
+                autoComplete="off"
                 className="appearance-none rounded-none relative block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 placeholder-gray-500 dark:placeholder-gray-400 text-gray-900 dark:text-gray-100 bg-white dark:bg-gray-800 rounded-t-md focus:outline-none focus:ring-green-500 dark:focus:ring-green-400 focus:border-green-500 dark:focus:border-green-400 focus:z-10 sm:text-sm"
                 placeholder="Full Name (optional)"
                 value={formData.name}
