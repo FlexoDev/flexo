@@ -80,7 +80,6 @@ export async function sendVerificationEmail(
       `,
     });
 
-    console.log("✅ Verification email sent successfully:", info.messageId);
     return true;
   } catch (error) {
     console.error("Error sending verification email:", error);

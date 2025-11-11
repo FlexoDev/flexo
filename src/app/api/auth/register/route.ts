@@ -20,7 +20,6 @@ const registerSchema = z.object({
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    console.log("Registration request body:", body);
     const { email, username, password, name, turnstileToken } =
       registerSchema.parse(body);
 

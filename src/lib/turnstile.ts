@@ -3,7 +3,6 @@ export async function verifyTurnstileToken(token: string): Promise<boolean> {
   const turnstileEnabled = process.env.TURNSTILE_ENABLED !== "false";
 
   if (!turnstileEnabled) {
-    console.log("Turnstile verification skipped (TURNSTILE_ENABLED=false)");
     return true;
   }
 
@@ -26,7 +25,7 @@ export async function verifyTurnstileToken(token: string): Promise<boolean> {
           secret: secretKey,
           response: token,
         }),
-      },
+      }
     );
 
     const data = await response.json();
